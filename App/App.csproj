@@ -70,13 +70,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="wwwroot\icons\algorithm-icon.png" />
-    <None Include="wwwroot\icons\encryption-icon.png" />
-    <None Include="wwwroot\icons\histogram-icon.png" />
-    <None Include="wwwroot\icons\save-icon.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="CommunityToolkit.Maui" Version="15.0.1" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference

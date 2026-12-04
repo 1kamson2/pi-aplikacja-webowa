@@ -116,20 +116,8 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
         HistogramCounts originalCounts = HistogramCounts.FromPixels(originalPixels);
         HistogramCounts encodedCounts = HistogramCounts.FromPixels(encodedPixels);
 
-        string originalImageHash = UtilityFile.MD5Hash(
-            originalFilename,
-            imageMetadata.ImageFormat,
-            imageMetadata.Dimensions,
-            imageMetadata.HasAlpha,
-            imageMetadata.FiledataBlob
-        );
-        string encodedImageHash = UtilityFile.MD5Hash(
-            encodedFilename,
-            imageMetadata.ImageFormat,
-            imageMetadata.Dimensions,
-            imageMetadata.HasAlpha,
-            imageMetadata.FiledataEncryptedBlob
-        );
+        string originalImageHash = imageMetadata.ImageHash;
+        string encodedImageHash = UtilityFile.Uuid();
         return (
             new(originalImageHash, originalFilename, source, originalCounts),
             new(encodedImageHash, encodedFilename, source, encodedCounts)
@@ -142,6 +130,11 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
         {
             (HistogramEntry originalEntry, HistogramEntry encodedEntry) =
                 FromImageMetadataToHistogramEntry(entry);
+            bool entryExists = _entries.Any(e => e.ImageHash == encodedEntry.ImageHash);
+            if (entryExists)
+            {
+                return false;
+            }
             _entries.Insert(0, originalEntry);
             _entries.Insert(0, encodedEntry);
             Model.ExecuteInsert("InsertHistogram", entry);
@@ -161,7 +154,13 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
     public bool Clear()
     {
         lock (_lock)
-            _entries.Clear();
+        {
+            List<HistogramEntry> entriesToRemove = _entries.ToList();
+            foreach (var entry in entriesToRemove)
+            {
+                Remove(entry.ImageHash);
+            }
+        }
         return true;
     }
 }

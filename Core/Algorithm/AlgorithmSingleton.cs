@@ -6,6 +6,7 @@ public enum AlgorithmId : int
 {
     ChaoticCircularShifts = 1,
     LTS = 2,
+    Blur = 3,
 }
 
 public record AlgorithmEntry(string Name, string Description, AlgorithmId Id);
@@ -23,6 +24,7 @@ public sealed class AlgorithmSingleton
             AlgorithmId.ChaoticCircularShifts
         ),
         new AlgorithmEntry("LTS", "Algortym autorski", AlgorithmId.LTS),
+        new AlgorithmEntry("Blur", "Blurowanie obrazu", AlgorithmId.Blur),
     };
     public AlgorithmEntry? SelectedAlgorithm { get; private set; }
 

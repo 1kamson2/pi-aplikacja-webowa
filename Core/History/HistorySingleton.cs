@@ -30,6 +30,12 @@ public class HistorySingleton : Singleton<HistorySingleton>, ISingletonStore<Ima
     {
         lock (_lock)
         {
+            bool entryExists = _entries.Any(e => e.ImageHash == entry.ImageHash);
+            if (entryExists)
+            {
+                return false;
+            }
+
             _entries.Insert(0, entry);
             if (_entries.Count > MaxEntries)
             {
@@ -53,7 +59,11 @@ public class HistorySingleton : Singleton<HistorySingleton>, ISingletonStore<Ima
     {
         lock (_lock)
         {
-            _entries.Clear();
+            List<ImageMetadata> entriesToRemove = _entries.ToList();
+            foreach (var entry in entriesToRemove)
+            {
+                Remove(entry.ImageHash);
+            }
         }
         return true;
     }

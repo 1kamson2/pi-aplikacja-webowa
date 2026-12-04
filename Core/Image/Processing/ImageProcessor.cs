@@ -3,6 +3,7 @@ using Core.Utility;
 using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
 using ImageSharp = SixLabors.ImageSharp.Image;
 
 namespace Core.Image.Processing;
@@ -59,6 +60,13 @@ public class ImageProcessor
                     key.Value
                 );
                 break;
+            case AlgorithmId.Blur:
+            {
+                using var copiedImg = img.Clone();
+                copiedImg.Mutate(x => x.GaussianBlur(5f));
+                copiedImg.CopyPixelDataTo(encryptedPixels);
+                break;
+            }
             default:
                 throw new ArgumentException("Invalid algorithm ID.");
         }

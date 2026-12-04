@@ -89,6 +89,7 @@ public class HistoryModel : IDatabaseAccess<ImageMetadata>
                 .WithFiledataEncryptedBlob((byte[])reader["filedata_encrypted_blob"])
                 .WithHasAlpha(Convert.ToBoolean(reader["has_alpha"]))
                 .Build();
+            imageMetadata.ImageHash = reader["image_hash"].ToString();
             imageMetadataBuffer.Add(imageMetadata);
         }
         return imageMetadataBuffer;

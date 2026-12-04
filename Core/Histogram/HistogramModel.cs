@@ -90,6 +90,7 @@ public class HistogramModel : IDatabaseAccess<ImageMetadata>
                 .WithHasAlpha(Convert.ToBoolean(reader["has_alpha"]))
                 .WithEntropy(Convert.ToDouble(reader["entropy"]))
                 .Build();
+            imageMetadata.ImageHash = reader["image_hash"].ToString();
             imageMetadataBuffer.Add(imageMetadata);
         }
         return imageMetadataBuffer;

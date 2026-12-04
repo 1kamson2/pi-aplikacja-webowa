@@ -5,8 +5,14 @@
 
 <div class="widget" @onclick=StartEncryption>
     <div class="widget-header-group">
-        <span class="widget-title">Zaszyfruj obraz</span>
-        <span class="widget-desc">Zabezpiecz dane pikseli za pomocą algorytmu szyfrującego.</span>
+        <span class="widget-title">Przetwarzanie obrazu</span>
+        <span class="widget-desc" style="line-height: 1.7; display: block;">
+            Obraz zostanie przetworzony przy użyciu wybranego algorytmu. <br />
+            Jeśli transformacja przebiegnie pomyślnie, rezultat będzie widoczny na stronie startowej aplikacji. <br />
+            Transformacja zostanie zapisana w lokalnej bazie danych i będzie widoczna w zakładce <strong>Historia</strong>. <br />
+            W widżecie <strong>Histogramy</strong> zostaną dodane informacje o jakości algorytmu. <br />
+            Możliwe będzie też zapisanie obrazu na dysku. <br />
+        </span>
     </div>
 
     @if (!HasContent())
