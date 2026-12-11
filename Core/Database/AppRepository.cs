@@ -13,6 +13,11 @@ public class AppRepository : Singleton<AppRepository>
     public static string ConnString { get; private set; } =
         $"Data Source={ApplicationPaths.ApplicationDatabasePath}";
 
+    public AppRepository()
+    {
+        Setup();
+    }
+
     protected override void Setup()
     {
         // if repository is healthy, skip initialization

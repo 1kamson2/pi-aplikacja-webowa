@@ -115,7 +115,7 @@ public class FileMetadata
 /// <param name="Entropy">Entropy of the image</param>
 public sealed class ImageMetadata : FileMetadata
 {
-    public string? ImageHash { get; private set; }
+    public string? ImageHash { get; set; }
     public DecryptionKey? Key { get; private set; }
     public ImageFormat? ImageFormat { get; private set; }
     public ImageDimensions? Dimensions { get; private set; }
@@ -216,18 +216,13 @@ public sealed class ImageMetadata : FileMetadata
 
         public ImageMetadata Build()
         {
-            string combinedFields =
-                $"{_imageMetadata.Filename}|{_imageMetadata.ImageFormat}|{_imageMetadata.Dimensions}|{_imageMetadata.HasAlpha}|{_imageMetadata.FiledataEncryptedBlob}";
-            using var md5 = MD5.Create();
-            byte[] inputBytes = Encoding.UTF8.GetBytes(combinedFields);
-            byte[] hashBytes = md5.ComputeHash(inputBytes);
-            _imageMetadata.ImageHash = UtilityFile.MD5Hash(
-                _imageMetadata.Filename,
-                _imageMetadata.ImageFormat,
-                _imageMetadata.Dimensions,
-                _imageMetadata.HasAlpha,
-                _imageMetadata.FiledataEncryptedBlob ?? Array.Empty<byte>()
-            );
+            if (string.IsNullOrWhiteSpace(_imageMetadata.ImageHash))
+            {
+                byte[]? data = _imageMetadata.FiledataBlob ?? _imageMetadata.FiledataEncryptedBlob;
+                _imageMetadata.ImageHash = data is { Length: > 0 }
+                    ? UtilityFile.SHA256Hash(data)
+                    : UtilityFile.Uuid();
+            }
             return _imageMetadata;
         }
     }
@@ -256,19 +251,39 @@ public static class UtilityFile
         return bytes / (float)to;
     }
 
+    /// <summary>
+    /// Create 32 byte long UUID.
+    /// </summary>
+    /// <returns>UUID of size 32 characters</returns>
+    public static string Uuid()
+    {
+        return Guid.NewGuid().ToString("N");
+    }
+
+    public static string SHA256Hash(byte[] blob)
+    {
+        return Convert.ToHexString(SHA256.HashData(blob)).ToLowerInvariant();
+    }
+
     public static string MD5Hash(
         string? filename,
         ImageFormat? imageFormat,
         ImageDimensions? dimensions,
         bool hasAlpha,
-        byte[] filedataEncryptedBlob
+        byte[] blob
     )
     {
-        string combinedFields =
-            $"{filename}|{imageFormat}|{dimensions}|{hasAlpha}|{filedataEncryptedBlob}";
-        using var md5 = MD5.Create();
-        byte[] inputBytes = Encoding.UTF8.GetBytes(combinedFields);
-        byte[] hashBytes = md5.ComputeHash(inputBytes);
-        return Convert.ToHexString(hashBytes).ToLowerInvariant();
+        byte[] header = Encoding.UTF8.GetBytes(
+            $"{filename}|{imageFormat}|{dimensions}|{hasAlpha}|{Convert.ToHexString(blob)}"
+        );
+        // Copy the entire blob array into separate data array to avoid modifying the original blob array
+        byte[] data = new byte[blob.Length];
+        blob.CopyTo(data, 0);
+
+        byte[] combined = new byte[header.Length + data.Length];
+        header.CopyTo(combined, 0);
+        data.CopyTo(combined, header.Length);
+
+        return Convert.ToHexString(MD5.HashData(combined)).ToLowerInvariant();
     }
 }

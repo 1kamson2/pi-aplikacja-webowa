@@ -89,6 +89,7 @@ public class HistoryModel : IDatabaseAccess<ImageMetadata>
                 .WithFiledataEncryptedBlob((byte[])reader["filedata_encrypted_blob"])
                 .WithHasAlpha(Convert.ToBoolean(reader["has_alpha"]))
                 .Build();
+            imageMetadata.ImageHash = reader["image_hash"].ToString();
             imageMetadataBuffer.Add(imageMetadata);
         }
         return imageMetadataBuffer;
@@ -148,5 +149,14 @@ public class HistoryModel : IDatabaseAccess<ImageMetadata>
         );
 
         return command.ExecuteNonQuery() > 0;
+    }
+
+    public void ExecuteDeleteAll()
+    {
+        using var connection = new SqliteConnection(AppRepository.ConnString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM encryption_history";
+        command.ExecuteNonQuery();
     }
 }

@@ -90,6 +90,7 @@ public class HistogramModel : IDatabaseAccess<ImageMetadata>
                 .WithHasAlpha(Convert.ToBoolean(reader["has_alpha"]))
                 .WithEntropy(Convert.ToDouble(reader["entropy"]))
                 .Build();
+            imageMetadata.ImageHash = reader["image_hash"].ToString();
             imageMetadataBuffer.Add(imageMetadata);
         }
         return imageMetadataBuffer;
@@ -150,5 +151,14 @@ public class HistogramModel : IDatabaseAccess<ImageMetadata>
         );
 
         return command.ExecuteNonQuery() > 0;
+    }
+
+    public void ExecuteDeleteAll()
+    {
+        using var connection = new SqliteConnection(AppRepository.ConnString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM histograms";
+        command.ExecuteNonQuery();
     }
 }

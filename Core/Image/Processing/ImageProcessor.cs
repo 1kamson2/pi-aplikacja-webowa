@@ -3,15 +3,28 @@ using Core.Utility;
 using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
 using ImageSharp = SixLabors.ImageSharp.Image;
 
 namespace Core.Image.Processing;
 
 public class ImageProcessor
 {
+    private const long MaxPixelCount = 50_000_000;
+
     public ImageFormat HasCorrectSignature(ReadOnlySpan<byte> bytes)
     {
-        IImageFormat format = ImageSharp.DetectFormat(bytes);
+        if (bytes.IsEmpty)
+        {
+            return ImageFormat.Unknown;
+        }
+
+        IImageFormat? format = ImageSharp.DetectFormat(bytes);
+        if (format is null)
+        {
+            return ImageFormat.Unknown;
+        }
+
         return format.Name switch
         {
             "PNG" => ImageFormat.Png,
@@ -33,13 +46,15 @@ public class ImageProcessor
         {
             throw new ArgumentException("Invalid image signature.");
         }
-        DecryptionKey key = new DecryptionKey(new double[10]);
+        int keyLength = algorithmId == AlgorithmId.ThirdAlgorithm ? 7 : 10;
+        DecryptionKey key = new DecryptionKey(new double[keyLength]);
         using var img = ImageSharp.Load<Rgba32>(fileMetadata.FiledataBlob);
-        byte[] imgPixels = new byte[img.Width * img.Height * 4];
+        int pixelBufferLength = GetPixelBufferLength(img.Width, img.Height);
+        byte[] imgPixels = new byte[pixelBufferLength];
         byte[] encryptedPixels = new byte[imgPixels.Length];
         img.CopyPixelDataTo(imgPixels);
         img.CopyPixelDataTo(encryptedPixels);
-        ImageCryptoBindings.CryptoStatus status;
+        ImageCryptoBindings.CryptoStatus status = ImageCryptoBindings.CryptoStatus.Success;
         switch (algorithmId)
         {
             case AlgorithmId.ChaoticCircularShifts:
@@ -52,16 +67,32 @@ public class ImageProcessor
                     key.Value
                 );
                 break;
-            case AlgorithmId.LTS:
+            case AlgorithmId.ThirdAlgorithm:
+                status = ImageCryptoBindings.Encrypt_3(
+                    encryptedPixels,
+                    new UIntPtr((ulong)encryptedPixels.Length),
+                    key.Value
+                );
+                break;
+            case AlgorithmId.SecondAlgorithm:
                 status = ImageCryptoBindings.Encrypt_2(
                     encryptedPixels,
                     new UIntPtr((ulong)encryptedPixels.Length),
                     key.Value
                 );
                 break;
+            case AlgorithmId.Blur:
+            {
+                using var copiedImg = img.Clone();
+                copiedImg.Mutate(x => x.GaussianBlur(5f));
+                copiedImg.CopyPixelDataTo(encryptedPixels);
+                break;
+            }
             default:
                 throw new ArgumentException("Invalid algorithm ID.");
         }
+
+        EnsureCryptoSucceeded(status);
 
         using var imgEncrypted = ImageSharp.LoadPixelData<Rgba32>(
             encryptedPixels,
@@ -74,6 +105,7 @@ public class ImageProcessor
 
         return new ImageMetadata.ImageMetadataBuilder()
             .FromFileMetadata(fileMetadata)
+            .WithImageHash(UtilityFile.Uuid())
             .WithImageFormat(imageFormat)
             .WithKey(key)
             .WithFiledataEncryptedBlob(filedataEncryptedBlob.ToArray())
@@ -96,15 +128,17 @@ public class ImageProcessor
 
         using var img = ImageSharp.Load<Rgba32>(fileMetadata.FiledataEncryptedBlob);
         // file is encrypted so while decoding the file, we get the encrypted pixels
-        byte[] encryptedPixels = new byte[img.Width * img.Height * 4];
+        int pixelBufferLength = GetPixelBufferLength(img.Width, img.Height);
+        byte[] encryptedPixels = new byte[pixelBufferLength];
         byte[] imgPixels = new byte[encryptedPixels.Length];
         img.CopyPixelDataTo(encryptedPixels);
         // we must copy those pixels, because the decrypted pixels will be loaded into the same array
         img.CopyPixelDataTo(imgPixels);
 
-        if (key.Value.Length != 10)
+        int expectedKeyLength = algorithmId == AlgorithmId.ThirdAlgorithm ? 7 : 10;
+        if (key.Value.Length != expectedKeyLength)
         {
-            throw new ArgumentException("Key must contain exactly 10 doubles.");
+            throw new ArgumentException($"Key must contain exactly {expectedKeyLength} doubles.");
         }
         ImageCryptoBindings.CryptoStatus status;
         switch (algorithmId)
@@ -119,7 +153,14 @@ public class ImageProcessor
                     key.Value
                 );
                 break;
-            case AlgorithmId.LTS:
+            case AlgorithmId.ThirdAlgorithm:
+                status = ImageCryptoBindings.Decrypt_3(
+                    imgPixels,
+                    new UIntPtr((ulong)imgPixels.Length),
+                    key.Value
+                );
+                break;
+            case AlgorithmId.SecondAlgorithm:
                 status = ImageCryptoBindings.Decrypt_2(
                     imgPixels,
                     new UIntPtr((ulong)imgPixels.Length),
@@ -129,6 +170,8 @@ public class ImageProcessor
             default:
                 throw new ArgumentException("Invalid algorithm ID.");
         }
+
+        EnsureCryptoSucceeded(status);
 
         using var imgDecrypted = ImageSharp.LoadPixelData<Rgba32>(
             imgPixels,
@@ -147,5 +190,28 @@ public class ImageProcessor
             .WithDimensions(new ImageDimensions((uint)img.Width, (uint)img.Height))
             .WithHasAlpha()
             .Build();
+    }
+
+    private static void EnsureCryptoSucceeded(ImageCryptoBindings.CryptoStatus status)
+    {
+        if (status != ImageCryptoBindings.CryptoStatus.Success)
+        {
+            throw new InvalidOperationException(
+                $"Image cryptographic operation failed with status: {status}."
+            );
+        }
+    }
+
+    private static int GetPixelBufferLength(int width, int height)
+    {
+        long pixelCount = (long)width * height;
+        if (pixelCount <= 0 || pixelCount > MaxPixelCount)
+        {
+            throw new ArgumentException(
+                $"Image dimensions exceed the supported limit of {MaxPixelCount:N0} pixels."
+            );
+        }
+
+        return checked((int)(pixelCount * 4));
     }
 }

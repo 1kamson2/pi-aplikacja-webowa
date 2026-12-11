@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using App.Services;
+using Microsoft.AspNetCore.Components;
 
 namespace App.Components.Pages.Shared;
 
@@ -40,6 +41,9 @@ public struct WidgetPayload : IWidgetPayload
 public abstract partial class BaseWidget<PayloadType> : ComponentBase
     where PayloadType : IWidgetPayload, new()
 {
+    [Inject]
+    protected ImageStateService ImageState { get; set; } = null!;
+
     [Parameter]
     public required WidgetType InstanceType { get; init; }
 

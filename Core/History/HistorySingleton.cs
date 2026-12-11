@@ -10,6 +10,11 @@ public class HistorySingleton : Singleton<HistorySingleton>, ISingletonStore<Ima
     public HistoryModel Model { get; } = new HistoryModel();
     private List<ImageMetadata> _entries = new();
 
+    public HistorySingleton()
+    {
+        Setup();
+    }
+
     protected override void Setup()
     {
         _entries = Model.ExecuteSelect("SelectAllEncryptionHistory");
@@ -30,12 +35,18 @@ public class HistorySingleton : Singleton<HistorySingleton>, ISingletonStore<Ima
     {
         lock (_lock)
         {
+            bool entryExists = _entries.Any(e => e.ImageHash == entry.ImageHash);
+            if (entryExists)
+            {
+                return false;
+            }
+
+            Model.ExecuteInsert("InsertEncryptionHistory", entry);
             _entries.Insert(0, entry);
             if (_entries.Count > MaxEntries)
             {
                 _entries.RemoveAt(_entries.Count - 1);
             }
-            Model.ExecuteInsert("InsertEncryptionHistory", entry);
         }
         return true;
     }
@@ -44,8 +55,12 @@ public class HistorySingleton : Singleton<HistorySingleton>, ISingletonStore<Ima
     {
         lock (_lock)
         {
-            _entries.RemoveAll(e => e.ImageHash == hash);
-            return Model.ExecuteDelete("DeleteEncryptionHistory", hash);
+            bool removed = Model.ExecuteDelete("DeleteEncryptionHistory", hash);
+            if (removed)
+            {
+                _entries.RemoveAll(e => e.ImageHash == hash);
+            }
+            return removed;
         }
     }
 
@@ -53,6 +68,7 @@ public class HistorySingleton : Singleton<HistorySingleton>, ISingletonStore<Ima
     {
         lock (_lock)
         {
+            Model.ExecuteDeleteAll();
             _entries.Clear();
         }
         return true;

@@ -14,7 +14,6 @@
                              ActionRequestedEvent=OnWidgetClicked>
                 <Content>
                     <span> Zapisz obraz </span>
-                    <img class="icon" src="icons/save-icon.png" />
                 </Content>
             </SaveImageWidget>
             <HistoryWidget InstanceType=History
@@ -22,7 +21,6 @@
                            ActionRequestedEvent=OnWidgetClicked>
                 <Content>
                     <span> Historia </span>
-                    <img class="icon" src="icons/encryption-icon.png" />
                 </Content>
             </HistoryWidget>
             <HistogramsWidget InstanceType=Histograms
@@ -30,7 +28,6 @@
                               ActionRequestedEvent=OnWidgetClicked>
                 <Content>
                     <span> Histogramy </span>
-                    <img class="icon" src="icons/histogram-icon.png" />
                 </Content>
             </HistogramsWidget>
             <AlgorithmWidget InstanceType=Algorithms
@@ -38,11 +35,9 @@
                     ActionRequestedEvent=OnWidgetClicked>
                 <Content>
                     <span> Algorytmy </span>
-                    <img class="icon" src="icons/algorithm-icon.png" />
                 </Content>
             </AlgorithmWidget>
         </div>
-        <div class="enc-dec-container">
             <EncryptionWidget InstanceType=Encryption
                               ActionType=StartEncryption
                               ActionRequestedEvent=OnWidgetClicked>
@@ -54,19 +49,6 @@
                     }
                 </Content>
             </EncryptionWidget>
-
-            <DecryptionWidget InstanceType=Decryption
-                              ActionType=StartDecryption
-                              ActionRequestedEvent=OnWidgetClicked>
-                <Content>
-                    <span> Odszyfruj obraz </span>
-                    @if (AlgorithmSingleton.SelectedAlgorithm is { } chosen)
-                    {
-                        <small style="color: var(--widget-text-color-muted);">używając algorytmu <strong>@chosen.Name</strong></small>
-                    }
-                </Content>
-            </DecryptionWidget>
-        </div>
         @{
             if (_isPopupOpen)
             {

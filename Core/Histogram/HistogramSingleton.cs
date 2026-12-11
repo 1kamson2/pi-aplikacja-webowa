@@ -73,6 +73,11 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
     private List<HistogramEntry> _entries = new();
     public HistogramModel Model = new HistogramModel();
 
+    public HistogramSingleton()
+    {
+        Setup();
+    }
+
     protected override void Setup()
     {
         List<ImageMetadata> imageMetadataBuffer = Model.ExecuteSelect("SelectAllHistograms");
@@ -116,20 +121,8 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
         HistogramCounts originalCounts = HistogramCounts.FromPixels(originalPixels);
         HistogramCounts encodedCounts = HistogramCounts.FromPixels(encodedPixels);
 
-        string originalImageHash = UtilityFile.MD5Hash(
-            originalFilename,
-            imageMetadata.ImageFormat,
-            imageMetadata.Dimensions,
-            imageMetadata.HasAlpha,
-            imageMetadata.FiledataBlob
-        );
-        string encodedImageHash = UtilityFile.MD5Hash(
-            encodedFilename,
-            imageMetadata.ImageFormat,
-            imageMetadata.Dimensions,
-            imageMetadata.HasAlpha,
-            imageMetadata.FiledataEncryptedBlob
-        );
+        string originalImageHash = imageMetadata.ImageHash;
+        string encodedImageHash = UtilityFile.Uuid();
         return (
             new(originalImageHash, originalFilename, source, originalCounts),
             new(encodedImageHash, encodedFilename, source, encodedCounts)
@@ -142,6 +135,11 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
         {
             (HistogramEntry originalEntry, HistogramEntry encodedEntry) =
                 FromImageMetadataToHistogramEntry(entry);
+            bool entryExists = _entries.Any(e => e.ImageHash == originalEntry.ImageHash);
+            if (entryExists)
+            {
+                return false;
+            }
             _entries.Insert(0, originalEntry);
             _entries.Insert(0, encodedEntry);
             Model.ExecuteInsert("InsertHistogram", entry);
@@ -153,15 +151,43 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
     {
         lock (_lock)
         {
-            _entries.RemoveAll(e => e.ImageHash == hash);
-            return Model.ExecuteDelete("DeleteHistogram", hash);
+            HistogramEntry? target = _entries.FirstOrDefault(e => e.ImageHash == hash);
+            if (target is null)
+            {
+                return false;
+            }
+
+            HistogramEntry originalEntry = target.Filename.StartsWith(
+                "encoded-",
+                StringComparison.Ordinal
+            )
+                ? _entries.FirstOrDefault(e =>
+                    e.Source == target.Source && e.Filename == target.Filename["encoded-".Length..]
+                ) ?? target
+                : target;
+
+            bool removed = Model.ExecuteDelete("DeleteHistogram", originalEntry.ImageHash);
+            if (removed)
+            {
+                _entries.RemoveAll(e =>
+                    e.ImageHash == originalEntry.ImageHash
+                    || (
+                        e.Source == originalEntry.Source
+                        && e.Filename == $"encoded-{originalEntry.Filename}"
+                    )
+                );
+            }
+            return removed;
         }
     }
 
     public bool Clear()
     {
         lock (_lock)
+        {
+            Model.ExecuteDeleteAll();
             _entries.Clear();
+        }
         return true;
     }
 }

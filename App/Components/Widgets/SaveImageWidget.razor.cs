@@ -18,8 +18,7 @@ public partial class SaveImageWidget : BaseWidget<WidgetPayload>
         return payload;
     }
 
-    public override bool HasContent() =>
-        DragAndDropWidget.FileMetadata?.FiledataEncryptedBlob is not null;
+    public override bool HasContent() => ImageState.FileMetadata?.FiledataEncryptedBlob is not null;
 
     public async Task OnClickSaveImage()
     {
@@ -33,7 +32,7 @@ public partial class SaveImageWidget : BaseWidget<WidgetPayload>
         }
 
         // blob contains some data
-        byte[] filedataEncryptedBlob = DragAndDropWidget.FileMetadata?.FiledataEncryptedBlob!;
+        byte[] filedataEncryptedBlob = ImageState.FileMetadata?.FiledataEncryptedBlob!;
         try
         {
             using var ms = new MemoryStream(filedataEncryptedBlob);
