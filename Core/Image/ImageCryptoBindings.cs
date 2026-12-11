@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.InteropServices;
 
 namespace Core.Image;
@@ -62,4 +63,18 @@ internal static class ImageCryptoBindings
         CallingConvention = CallingConvention.Cdecl
     )]
     internal static extern CryptoStatus Decrypt_2(byte[] pixels, UIntPtr size, [In] double[] key);
+
+    [DllImport(
+        LibraryName,
+        EntryPoint = "crypto_encrypt_3",
+        CallingConvention = CallingConvention.Cdecl
+    )]
+    internal static extern CryptoStatus Encrypt_3(byte[] pixels, UIntPtr size, [Out] double[] key);
+
+    [DllImport(
+        LibraryName,
+        EntryPoint = "crypto_decrypt_3",
+        CallingConvention = CallingConvention.Cdecl
+    )]
+    internal static extern CryptoStatus Decrypt_3(byte[] pixels, UIntPtr size, [In] double[] key);
 }

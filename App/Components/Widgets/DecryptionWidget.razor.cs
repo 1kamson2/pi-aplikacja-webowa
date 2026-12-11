@@ -22,8 +22,8 @@ public sealed partial class DecryptionWidget : BaseWidget<WidgetPayload>
     }
 
     public override bool HasContent() =>
-        DragAndDropWidget.FileMetadata?.FiledataEncryptedBlob is not null
-        && DragAndDropWidget.ImageMetadata?.FiledataEncryptedBlob is not null;
+        ImageState.FileMetadata?.FiledataEncryptedBlob is not null
+        && ImageState.ImageMetadata?.FiledataEncryptedBlob is not null;
 
     public void StartDecryption()
     {
@@ -42,8 +42,8 @@ public sealed partial class DecryptionWidget : BaseWidget<WidgetPayload>
         try
         {
             imageMetadata = ImageProcessor.Decrypt(
-                DragAndDropWidget.FileMetadata,
-                DragAndDropWidget.ImageMetadata.Key.Value!,
+                ImageState.FileMetadata,
+                ImageState.ImageMetadata.Key.Value!,
                 AlgorithmSingleton.SelectedAlgorithm.Id!
             );
         }
@@ -58,10 +58,12 @@ public sealed partial class DecryptionWidget : BaseWidget<WidgetPayload>
             return;
         }
 
-        bool successFiledata = DragAndDropWidget.ChangeFileMetadata(
+        ImageState.SetFileMetadata(
             new FileMetadata.FileMetadataBuilder().FromImageMetadata(imageMetadata).Build()
         );
-        bool successImageMetadata = DragAndDropWidget.ChangeImageMetadata(imageMetadata);
+        ImageState.SetImageMetadata(imageMetadata);
+        bool successFiledata = true;
+        bool successImageMetadata = true;
 
         if (!successFiledata)
         {

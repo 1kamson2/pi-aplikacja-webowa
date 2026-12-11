@@ -73,6 +73,11 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
     private List<HistogramEntry> _entries = new();
     public HistogramModel Model = new HistogramModel();
 
+    public HistogramSingleton()
+    {
+        Setup();
+    }
+
     protected override void Setup()
     {
         List<ImageMetadata> imageMetadataBuffer = Model.ExecuteSelect("SelectAllHistograms");
@@ -130,7 +135,7 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
         {
             (HistogramEntry originalEntry, HistogramEntry encodedEntry) =
                 FromImageMetadataToHistogramEntry(entry);
-            bool entryExists = _entries.Any(e => e.ImageHash == encodedEntry.ImageHash);
+            bool entryExists = _entries.Any(e => e.ImageHash == originalEntry.ImageHash);
             if (entryExists)
             {
                 return false;
@@ -146,8 +151,33 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
     {
         lock (_lock)
         {
-            _entries.RemoveAll(e => e.ImageHash == hash);
-            return Model.ExecuteDelete("DeleteHistogram", hash);
+            HistogramEntry? target = _entries.FirstOrDefault(e => e.ImageHash == hash);
+            if (target is null)
+            {
+                return false;
+            }
+
+            HistogramEntry originalEntry = target.Filename.StartsWith(
+                "encoded-",
+                StringComparison.Ordinal
+            )
+                ? _entries.FirstOrDefault(e =>
+                    e.Source == target.Source && e.Filename == target.Filename["encoded-".Length..]
+                ) ?? target
+                : target;
+
+            bool removed = Model.ExecuteDelete("DeleteHistogram", originalEntry.ImageHash);
+            if (removed)
+            {
+                _entries.RemoveAll(e =>
+                    e.ImageHash == originalEntry.ImageHash
+                    || (
+                        e.Source == originalEntry.Source
+                        && e.Filename == $"encoded-{originalEntry.Filename}"
+                    )
+                );
+            }
+            return removed;
         }
     }
 
@@ -155,11 +185,8 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
     {
         lock (_lock)
         {
-            List<HistogramEntry> entriesToRemove = _entries.ToList();
-            foreach (var entry in entriesToRemove)
-            {
-                Remove(entry.ImageHash);
-            }
+            Model.ExecuteDeleteAll();
+            _entries.Clear();
         }
         return true;
     }

@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using App.Components.Widgets;
+using App.Services;
 using CommunityToolkit.Maui;
 using Core.Algorithm;
 using Core.Database;
@@ -19,6 +20,12 @@ namespace App
     {
         public static MauiApp CreateMauiApp()
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                throw new PlatformNotSupportedException(
+                    "This application is only supported on Windows."
+                );
+            }
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
@@ -52,6 +59,7 @@ namespace App
             builder.Services.AddSingleton<HistogramSingleton>();
             builder.Services.AddSingleton<HistorySingleton>();
             builder.Services.AddSingleton<ImageProcessor>();
+            builder.Services.AddSingleton<ImageStateService>();
             builder.Services.AddScoped<NotificationsService>();
 
 #if WINDOWS

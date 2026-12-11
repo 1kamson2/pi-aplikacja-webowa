@@ -18,7 +18,7 @@ public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
     public static uint width;
     public static uint height;
 
-    public override bool HasContent() => DragAndDropWidget.FileMetadata?.FiledataBlob is not null;
+    public override bool HasContent() => ImageState.FileMetadata?.FiledataBlob is not null;
 
     public override WidgetPayload InitializePayload()
     {
@@ -38,7 +38,7 @@ public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
             );
             return;
         }
-        FileMetadata fileMetadata = DragAndDropWidget.FileMetadata!;
+        FileMetadata fileMetadata = ImageState.FileMetadata!;
         if (AlgorithmSingleton.SelectedAlgorithm is null)
         {
             NotificationsService.Error("Nie wybrano algortymu.");
@@ -60,7 +60,7 @@ public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
         }
         catch (Exception)
         {
-            NotificationsService.Error("Obraz ma nieprawidłowy format.");
+            NotificationsService.Error("Nie udało się przetworzyć obrazu.");
             return;
         }
 
@@ -68,8 +68,10 @@ public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
             .FromImageMetadata(encryptedImageMetadata)
             .Build();
 
-        bool successFiledata = DragAndDropWidget.ChangeFileMetadata(encryptedFiledata);
-        bool successImageMetadata = DragAndDropWidget.ChangeImageMetadata(encryptedImageMetadata);
+        ImageState.SetFileMetadata(encryptedFiledata);
+        ImageState.SetImageMetadata(encryptedImageMetadata);
+        bool successFiledata = true;
+        bool successImageMetadata = true;
 
         if (!successFiledata)
         {

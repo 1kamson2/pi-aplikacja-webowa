@@ -14,8 +14,6 @@ public partial class DragAndDropWidget : Widget
         UtilityFile.SizeUnits.Byte,
         MaxFileSizeInMB
     );
-    public static FileMetadata? FileMetadata { get; private set; }
-    public static ImageMetadata? ImageMetadata { get; private set; }
 
     private enum SlideKind
     {
@@ -32,9 +30,9 @@ public partial class DragAndDropWidget : Widget
     private List<(SlideKind Kind, string Label, byte[] Data)> Slides()
     {
         var list = new List<(SlideKind, string, byte[])>();
-        if (FileMetadata?.FiledataBlob is { Length: > 0 } o)
+        if (ImageState.FileMetadata?.FiledataBlob is { Length: > 0 } o)
             list.Add((SlideKind.Original, "Oryginał", o));
-        if (FileMetadata?.FiledataEncryptedBlob is { Length: > 0 } e)
+        if (ImageState.FileMetadata?.FiledataEncryptedBlob is { Length: > 0 } e)
             list.Add((SlideKind.Encrypted, "Zaszyfrowany", e));
         return list;
     }
@@ -75,32 +73,20 @@ public partial class DragAndDropWidget : Widget
         return url;
     }
 
-    public static bool ChangeFileMetadata(FileMetadata fileMetadata)
-    {
-        FileMetadata = fileMetadata;
-        return true;
-    }
-
-    public static bool ChangeImageMetadata(ImageMetadata imageMetadata)
-    {
-        ImageMetadata = imageMetadata;
-        return true;
-    }
-
     public override bool HasContent() =>
-        FileMetadata?.FiledataBlob?.Length > 0 || FileMetadata?.FiledataEncryptedBlob?.Length > 0;
+        ImageState.FileMetadata?.FiledataBlob?.Length > 0
+        || ImageState.FileMetadata?.FiledataEncryptedBlob?.Length > 0;
 
     private float ImageSizeInMB() =>
         UtilityFile.ConvertUnits(
             UtilityFile.SizeUnits.Byte,
             UtilityFile.SizeUnits.MegaByte,
-            FileMetadata?.FiledataBlob?.Length ?? 0
+            ImageState.FileMetadata?.FiledataBlob?.Length ?? 0
         );
 
     private async Task OnFileDeleted(MouseEventArgs e)
     {
-        FileMetadata = null;
-        ImageMetadata = null;
+        ImageState.Clear();
         await Task.CompletedTask;
     }
 
@@ -116,13 +102,16 @@ public partial class DragAndDropWidget : Widget
         {
             using MemoryStream ms = new MemoryStream();
             await e.File.OpenReadStream((long)MaxFileSizeInBytes).CopyToAsync(ms);
-            FileMetadata = new FileMetadata.FileMetadataBuilder()
-                .WithFilename(e.File.Name)
-                .WithFiledataBlob(ms.ToArray())
-                .Build();
+            ImageState.SetFileMetadata(
+                new FileMetadata.FileMetadataBuilder()
+                    .WithFilename(e.File.Name)
+                    .WithFiledataBlob(ms.ToArray())
+                    .Build()
+            );
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidDataException)
         {
+            ImageState.Clear();
             NotificationsService.Error(
                 $"Nieobsługiwany typ obrazu.",
                 "Obsługiwane typy to PNG i JPG"
@@ -131,6 +120,7 @@ public partial class DragAndDropWidget : Widget
         }
         catch (IOException ex)
         {
+            ImageState.Clear();
             NotificationsService.Error(
                 "Plik jest za duży.",
                 $"Maksymalny rozmiar pliku nie może przekraczać {MaxFileSizeInMB} megabajtów."

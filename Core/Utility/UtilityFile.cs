@@ -216,7 +216,13 @@ public sealed class ImageMetadata : FileMetadata
 
         public ImageMetadata Build()
         {
-            _imageMetadata.ImageHash = UtilityFile.Uuid();
+            if (string.IsNullOrWhiteSpace(_imageMetadata.ImageHash))
+            {
+                byte[]? data = _imageMetadata.FiledataBlob ?? _imageMetadata.FiledataEncryptedBlob;
+                _imageMetadata.ImageHash = data is { Length: > 0 }
+                    ? UtilityFile.SHA256Hash(data)
+                    : UtilityFile.Uuid();
+            }
             return _imageMetadata;
         }
     }
@@ -252,6 +258,11 @@ public static class UtilityFile
     public static string Uuid()
     {
         return Guid.NewGuid().ToString("N");
+    }
+
+    public static string SHA256Hash(byte[] blob)
+    {
+        return Convert.ToHexString(SHA256.HashData(blob)).ToLowerInvariant();
     }
 
     public static string MD5Hash(

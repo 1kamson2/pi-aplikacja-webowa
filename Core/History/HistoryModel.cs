@@ -150,4 +150,13 @@ public class HistoryModel : IDatabaseAccess<ImageMetadata>
 
         return command.ExecuteNonQuery() > 0;
     }
+
+    public void ExecuteDeleteAll()
+    {
+        using var connection = new SqliteConnection(AppRepository.ConnString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM encryption_history";
+        command.ExecuteNonQuery();
+    }
 }

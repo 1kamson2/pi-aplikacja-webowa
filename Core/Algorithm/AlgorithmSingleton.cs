@@ -5,8 +5,9 @@ using Core.Singleton;
 public enum AlgorithmId : int
 {
     ChaoticCircularShifts = 1,
-    LTS = 2,
-    Blur = 3,
+    SecondAlgorithm = 2,
+    ThirdAlgorithm = 3,
+    Blur = 4,
 }
 
 public record AlgorithmEntry(string Name, string Description, AlgorithmId Id);
@@ -23,8 +24,17 @@ public sealed class AlgorithmSingleton
             "Algorytm opracowany na podstawie pracy: Exploiting Circular Shifts for Efficient Chaotic\r\nImage Encryption",
             AlgorithmId.ChaoticCircularShifts
         ),
-        new AlgorithmEntry("LTS", "Algortym autorski", AlgorithmId.LTS),
-        new AlgorithmEntry("Blur", "Blurowanie obrazu", AlgorithmId.Blur),
+        new AlgorithmEntry(
+            "Algortym autorski (2)",
+            "Algortym autorski",
+            AlgorithmId.SecondAlgorithm
+        ),
+        new AlgorithmEntry(
+            "Algortym autorski (3)",
+            "Algortym autorski",
+            AlgorithmId.ThirdAlgorithm
+        ),
+        new AlgorithmEntry("Rozmycie obrazu", "Rozmycie obrazu", AlgorithmId.Blur),
     };
     public AlgorithmEntry? SelectedAlgorithm { get; private set; }
 
