@@ -7,7 +7,6 @@
 <section class="workspace-canvas" tabindex="-1" aria-label="Panel sterowania"
          @onwheel="OnMouseScroll" @onkeydown="OnKeyboardKeyClicked">
     <div class="widget-dashboard" inert="@(_popup is not null)">
-        <a class="page-link" href="/">↑ Podgląd obrazu</a>
         <div class="widget-container">
             <SaveImageWidget InstanceType="SaveImage" />
             <HistoryWidget InstanceType="History" ActionType="OpenPopup" ActionRequestedEvent="OpenWidget" />
