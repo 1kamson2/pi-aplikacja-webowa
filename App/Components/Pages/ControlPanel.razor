@@ -1,70 +1,46 @@
-﻿@page "/control-panel"
+@page "/control-panel"
 @namespace App.Components.Pages
-@layout Components.Layout.MainLayout
 @inherits Shared.BasePage
-@using Core.Algorithm
-
 @using static Shared.WidgetAction
 @using static Shared.WidgetType
 
-<section class="workspace-canvas anim-control-panel" @onwheel="OnMouseScroll" tabindex="0" @onkeydown="OnKeyboardKeyClicked">
-    <div class="widget widget-dashboard">
+<section class="workspace-canvas" tabindex="-1" aria-label="Panel sterowania"
+         @onwheel="OnMouseScroll" @onkeydown="OnKeyboardKeyClicked">
+    <div class="widget-dashboard" inert="@(_popup is not null)">
+        <a class="page-link" href="/">↑ Podgląd obrazu</a>
         <div class="widget-container">
-            <SaveImageWidget InstanceType=SaveImage
-                             ActionRequestedEvent=OnWidgetClicked>
-                <Content>
-                    <span> Zapisz obraz </span>
-                </Content>
-            </SaveImageWidget>
-            <HistoryWidget InstanceType=History
-                           ActionType=OpenPopup
-                           ActionRequestedEvent=OnWidgetClicked>
-                <Content>
-                    <span> Historia </span>
-                </Content>
-            </HistoryWidget>
-            <HistogramsWidget InstanceType=Histograms
-                              ActionType=OpenPopup
-                              ActionRequestedEvent=OnWidgetClicked>
-                <Content>
-                    <span> Histogramy </span>
-                </Content>
-            </HistogramsWidget>
-            <AlgorithmWidget InstanceType=Algorithms
-                    ActionType=OpenPopup
-                    ActionRequestedEvent=OnWidgetClicked>
-                <Content>
-                    <span> Algorytmy </span>
-                </Content>
-            </AlgorithmWidget>
+            <SaveImageWidget InstanceType="SaveImage" />
+            <HistoryWidget InstanceType="History" ActionType="OpenPopup" ActionRequestedEvent="OpenWidget" />
+            <HistogramsWidget InstanceType="Histograms" ActionType="OpenPopup" ActionRequestedEvent="OpenWidget" />
+            <AlgorithmWidget InstanceType="Algorithms" ActionType="OpenPopup" ActionRequestedEvent="OpenWidget" />
         </div>
-            <EncryptionWidget InstanceType=Encryption
-                              ActionType=StartEncryption
-                              ActionRequestedEvent=OnWidgetClicked>
-                <Content>
-                    <span> Zaszyfruj obraz </span>
-                    @if (AlgorithmSingleton.SelectedAlgorithm is { } chosen)
-                    {
-                        <small style="color: var(--widget-text-color-muted);">używając algorytmu <strong>@chosen.Name</strong></small>
-                    }
-                </Content>
-            </EncryptionWidget>
-        @{
-            if (_isPopupOpen)
-            {
-                switch (_lastWidgetCallingPopup)
+        <EncryptionWidget InstanceType="Encryption" ActionType="StartEncryption" ActionRequestedEvent="StateHasChanged" />
+    </div>
+
+    @if (_popup is not null)
+    {
+        <div class="popup-layer">
+            <section class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-title"
+                     tabindex="-1" @ref="_dialog">
+                <header class="popup-header">
+                    <span class="popup-title" id="popup-title">@PopupTitle</span>
+                    <Button ActionType="ClosePopup" ActionRequestedEvent="CloseWidget">
+                        <Content>×</Content>
+                    </Button>
+                </header>
+                @switch (_popup)
                 {
-                    case Shared.WidgetType.History:
-                        <HistoryPopupWidget ActionRequestedEvent=OnWidgetClicked ButtonPushedEvent=OnButtonClicked />
+                    case History:
+                        <HistoryPopupWidget />
                         break;
-                    case Shared.WidgetType.Histograms:
-                        <HistogramsPopupWidget ActionRequestedEvent=OnWidgetClicked ButtonPushedEvent=OnButtonClicked />
+                    case Histograms:
+                        <HistogramsPopupWidget />
                         break;
-                    case Shared.WidgetType.Algorithms:
-                        <AlgorithmPopupWidget ActionRequestedEvent=OnWidgetClicked ButtonPushedEvent=OnButtonClicked />
+                    case Algorithms:
+                        <AlgorithmPopupWidget />
                         break;
                 }
-            }
-        }
-    </div>
+            </section>
+        </div>
+    }
 </section>

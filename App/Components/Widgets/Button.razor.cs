@@ -11,7 +11,6 @@ public partial class Button : BaseButton<ButtonPayload>
         ButtonPayload payload = new();
         payload.Type = InstanceType;
         payload.Action = ActionType;
-        payload.Id = Id;
         payload.Content = Content;
         return payload;
     }

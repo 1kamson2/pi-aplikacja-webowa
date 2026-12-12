@@ -1,29 +1,13 @@
 namespace App.Components.Widgets;
 
-using Core.Algorithm;
-using Core.Database;
-using Core.Histogram;
-using Core.History;
-using Core.Image.Processing;
 using Core.Utility;
-using Microsoft.AspNetCore.Components;
-using Microsoft.Data.Sqlite;
-using Microsoft.JSInterop;
-using Pages.Shared;
 
-public sealed partial class DecryptionWidget : BaseWidget<WidgetPayload>
+public sealed partial class DecryptionWidget : Widget
 {
-    public override WidgetPayload InitializePayload()
-    {
-        WidgetPayload payload = new();
-        payload.Type = InstanceType;
-        payload.Action = ActionType;
-        return payload;
-    }
-
     public override bool HasContent() =>
         ImageState.FileMetadata?.FiledataEncryptedBlob is not null
-        && ImageState.ImageMetadata?.FiledataEncryptedBlob is not null;
+        && ImageState.ImageMetadata?.FiledataEncryptedBlob is not null
+        && ImageState.ImageMetadata.Key.HasValue;
 
     public void StartDecryption()
     {
@@ -35,16 +19,16 @@ public sealed partial class DecryptionWidget : BaseWidget<WidgetPayload>
 
         if (AlgorithmSingleton.SelectedAlgorithm is null)
         {
-            NotificationsService.Error("Nie wybrano algortymu.");
+            NotificationsService.Error("Nie wybrano algorytmu.");
             return;
         }
         ImageMetadata imageMetadata;
         try
         {
             imageMetadata = ImageProcessor.Decrypt(
-                ImageState.FileMetadata,
-                ImageState.ImageMetadata.Key.Value!,
-                AlgorithmSingleton.SelectedAlgorithm.Id!
+                ImageState.FileMetadata!,
+                ImageState.ImageMetadata!.Key!.Value,
+                AlgorithmSingleton.SelectedAlgorithm.Id
             );
         }
         catch (ArgumentException ex)
@@ -62,20 +46,5 @@ public sealed partial class DecryptionWidget : BaseWidget<WidgetPayload>
             new FileMetadata.FileMetadataBuilder().FromImageMetadata(imageMetadata).Build()
         );
         ImageState.SetImageMetadata(imageMetadata);
-        bool successFiledata = true;
-        bool successImageMetadata = true;
-
-        if (!successFiledata)
-        {
-            NotificationsService.Error("Metadane pliku są niepoprawne.");
-            return;
-        }
-
-        if (!successImageMetadata)
-        {
-            NotificationsService.Error("Metadane obrazu są niepoprawne.");
-            return;
-        }
-        return;
     }
 }

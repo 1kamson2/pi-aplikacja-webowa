@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using Core.Image.Processing;
 using Core.Utility;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -19,7 +18,6 @@ public partial class DragAndDropWidget : Widget
     {
         Original,
         Encrypted,
-        Decrypted,
     }
 
     private SlideKind _slide = SlideKind.Original;
@@ -50,6 +48,9 @@ public partial class DragAndDropWidget : Widget
 
     private void OnWheel(WheelEventArgs e)
     {
+        if (e.CtrlKey)
+            return;
+
         var slides = Slides();
         if (slides.Count < 2)
             return;
@@ -84,10 +85,11 @@ public partial class DragAndDropWidget : Widget
             ImageState.FileMetadata?.FiledataBlob?.Length ?? 0
         );
 
-    private async Task OnFileDeleted(MouseEventArgs e)
+    private void ClearImage()
     {
         ImageState.Clear();
-        await Task.CompletedTask;
+        _urlCache.Clear();
+        _lastSlideCount = 0;
     }
 
     private async Task OnFileSelected(InputFileChangeEventArgs e)
@@ -102,6 +104,7 @@ public partial class DragAndDropWidget : Widget
         {
             using MemoryStream ms = new MemoryStream();
             await e.File.OpenReadStream((long)MaxFileSizeInBytes).CopyToAsync(ms);
+            ClearImage();
             ImageState.SetFileMetadata(
                 new FileMetadata.FileMetadataBuilder()
                     .WithFilename(e.File.Name)
@@ -113,7 +116,7 @@ public partial class DragAndDropWidget : Widget
         {
             ImageState.Clear();
             NotificationsService.Error(
-                $"Nieobsługiwany typ obrazu.",
+                "Nieobsługiwany typ obrazu.",
                 "Obsługiwane typy to PNG i JPG"
             );
             Debug.WriteLine(ex.Message);

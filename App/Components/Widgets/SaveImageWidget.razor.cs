@@ -1,23 +1,9 @@
 namespace App.Components.Widgets;
 
 using System.Diagnostics;
-using Microsoft.AspNetCore.Components;
-using Microsoft.JSInterop;
-using Pages.Shared;
 
-public partial class SaveImageWidget : BaseWidget<WidgetPayload>
+public partial class SaveImageWidget : Widget
 {
-    [Inject]
-    public required IJSRuntime JSRuntime { get; set; }
-
-    public override WidgetPayload InitializePayload()
-    {
-        WidgetPayload payload = new();
-        payload.Type = InstanceType;
-        payload.Action = ActionType;
-        return payload;
-    }
-
     public override bool HasContent() => ImageState.FileMetadata?.FiledataEncryptedBlob is not null;
 
     public async Task OnClickSaveImage()
@@ -37,11 +23,14 @@ public partial class SaveImageWidget : BaseWidget<WidgetPayload>
         {
             using var ms = new MemoryStream(filedataEncryptedBlob);
             var result = await CommunityToolkit.Maui.Storage.FileSaver.Default.SaveAsync(
-                "zaszyfrowany_obraz",
+                "zaszyfrowany_obraz.png",
                 ms,
                 CancellationToken.None
             );
-            NotificationsService.Success("Udało się zapisać obraz!");
+            if (result.IsSuccessful)
+                NotificationsService.Success("Zapisano obraz.");
+            else if (result.Exception is not OperationCanceledException)
+                NotificationsService.Error("Nie udało się zapisać obrazu.");
         }
         catch (Exception ex)
         {

@@ -1,31 +1,25 @@
-﻿@namespace App.Components.Widgets
-@layout Components.Layout.MainLayout
-@inherits BaseWidget<WidgetPayload>;
-@using Core.History
-@using Pages.Shared;
+@namespace App.Components.Widgets
+@inherits Widget
 
-<div class="widget" @onclick=EmitSignal>
-    <div class="widget-header-group">
+<button type="button" class="widget" @onclick="EmitSignal">
+    <span class="widget-header-group">
         <span class="widget-title">Historia</span>
-        <span class="widget-desc">Przeglądaj historię szyfrowania obrazów.</span>
-    </div>
-
-    @if (!HasContent())
-    {
-        <div class="widget-body-content">
-            <div class="widget-status-group">
+        <span class="widget-desc">Przejrzyj oryginały i wyniki przetwarzania.</span>
+    </span>
+    <span class="widget-body-content">
+        @if (!HasContent())
+        {
+            <span class="widget-status-group">
                 <span class="pulse-dot waiting-dot"></span>
-                <span class="status-label">Brak historii szyfrowania danych.</span>
-            </div>
-        </div>
-    }
-    else
-    {
-        <div class="widget-body-content">
-            <div class="metric-group">
+                <span class="status-label">Brak historii szyfrowania</span>
+            </span>
+        }
+        else
+        {
+            <span class="metric-group">
                 <span class="metric-value">@HistorySingleton.Entries.Count</span>
-                <span class="metric-label">wpisów w historii szyfrowania</span>
-            </div>
-        </div>
-    }
-</div>
+                <span class="metric-label">Wpisy w historii</span>
+            </span>
+        }
+    </span>
+</button>

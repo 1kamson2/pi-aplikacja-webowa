@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 
 namespace App.Components.Pages.Shared;
 
@@ -8,19 +9,17 @@ public abstract partial class BasePage : ComponentBase
     [Inject]
     protected NavigationManager NavigationManager { get; set; } = default!;
 
-    [Parameter]
-    public required string Destination { get; init; }
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
 
-    public virtual void OnMouseScroll(WheelEventArgs e) =>
-        NavigationManager.NavigateTo(Destination);
+    protected string Destination { get; init; } = "/";
 
-    public virtual void OnKeyboardKeyClicked(KeyboardEventArgs e)
+    protected async Task NavigateIfPageFits()
     {
-        switch (e.Key)
-        {
-            case "Esc":
-
-                break;
-        }
+        if (await JS.InvokeAsync<bool>("workspaceFits"))
+            NavigationManager.NavigateTo(Destination);
     }
+
+    public abstract Task OnMouseScroll(WheelEventArgs e);
+    public abstract Task OnKeyboardKeyClicked(KeyboardEventArgs e);
 }

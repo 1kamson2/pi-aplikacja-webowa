@@ -21,20 +21,24 @@ public sealed class AlgorithmSingleton
     {
         new AlgorithmEntry(
             "Chaotic Circular Shifts",
-            "Algorytm opracowany na podstawie pracy: Exploiting Circular Shifts for Efficient Chaotic\r\nImage Encryption",
+            "Algorytm opracowany na podstawie pracy: Exploiting Circular Shifts for Efficient Chaotic Image Encryption",
             AlgorithmId.ChaoticCircularShifts
         ),
         new AlgorithmEntry(
-            "Algortym autorski (2)",
-            "Algortym autorski",
+            "Algorytm autorski (2)",
+            "Algorytm autorski",
             AlgorithmId.SecondAlgorithm
         ),
         new AlgorithmEntry(
-            "Algortym autorski (3)",
-            "Algortym autorski",
+            "Algorytm autorski (3)",
+            "Algorytm autorski",
             AlgorithmId.ThirdAlgorithm
         ),
-        new AlgorithmEntry("Rozmycie obrazu", "Rozmycie obrazu", AlgorithmId.Blur),
+        new AlgorithmEntry(
+            "Rozmycie obrazu",
+            "Rozmycie Gaussa bez możliwości odwrócenia operacji.",
+            AlgorithmId.Blur
+        ),
     };
     public AlgorithmEntry? SelectedAlgorithm { get; private set; }
 

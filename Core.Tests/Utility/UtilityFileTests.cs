@@ -6,12 +6,11 @@ namespace Core.Tests.Utility;
 public class UtilityFileTests
 {
     [Fact]
-    public void SHA256Hash_SameInput_ReturnsSameHash()
+    public void SHA256Hash_KnownInput_ReturnsExpectedDigest()
     {
         byte[] data = "abc"u8.ToArray();
         const string expected = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
-        Assert.Equal(expected, UtilityFile.SHA256Hash(data));
         Assert.Equal(expected, UtilityFile.SHA256Hash(data));
     }
 

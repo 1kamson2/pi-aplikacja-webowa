@@ -3,8 +3,10 @@
 @inherits Widget
 
 <div class="drag-drop-layout @(HasContent() ? "has-active-image" : "")">
-    <div @oncontextmenu="OnFileDeleted" @oncontextmenu:preventDefault @onwheel="OnWheel" class="widget drag-and-drop-zone @(HasContent() ? "has-image" : "")">
-        <InputFile OnChange="OnFileSelected" accept=".png,image/png,.jpg,image/jpeg" class="drop-input" />
+    <div @oncontextmenu="ClearImage" @oncontextmenu:preventDefault
+         @onwheel="OnWheel" @onwheel:stopPropagation="@(ImageState.FileMetadata?.FiledataEncryptedBlob is not null)"
+         class="drag-and-drop-zone">
+        <InputFile OnChange="OnFileSelected" accept=".png,image/png,.jpg,image/jpeg" class="drop-input" title="" aria-label="Wybierz obraz PNG lub JPG" />
 
         @if (HasContent())
         {
@@ -37,7 +39,6 @@
         }
         else
         {
-            <span> Drag & Drop</span>
             @Content
         }
     </div>
@@ -45,9 +46,9 @@
     @if (HasContent())
     {
         <div class="file-info-inline">
-            <div class="file-name-text" title="@ImageState.FileMetadata.Filename">@Display.TrimString(ImageState.FileMetadata.Filename, 32)</div>
+            <div class="file-name-text" title="@ImageState.FileMetadata?.Filename">@ImageState.FileMetadata?.Filename</div>
             <div class="file-size-text">@String.Format("{0:0.00}", ImageSizeInMB()) MB</div>
-            <button class="widget-btn widget-remove file-remove-inline" @onclick="OnFileDeleted" title="Usuń plik">
+            <button class="widget-btn widget-remove" @onclick="ClearImage" title="Usuń plik">
                 <span>Usuń plik</span>
             </button>
         </div>

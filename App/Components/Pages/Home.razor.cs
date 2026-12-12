@@ -11,21 +11,17 @@ public partial class Home : BasePage
         Destination = "/control-panel";
     }
 
-    public override void OnMouseScroll(WheelEventArgs e)
+    public override async Task OnMouseScroll(WheelEventArgs e)
     {
-        if (e.DeltaY > 0)
+        if (e.DeltaY > 0 && !e.CtrlKey)
         {
-            NavigationManager.NavigateTo(Destination);
+            await NavigateIfPageFits();
         }
     }
 
-    public override void OnKeyboardKeyClicked(KeyboardEventArgs e)
+    public override async Task OnKeyboardKeyClicked(KeyboardEventArgs e)
     {
-        switch (e.Key)
-        {
-            case "ArrowDown":
-                NavigationManager.NavigateTo(Destination);
-                break;
-        }
+        if (e.Key == "ArrowDown")
+            await NavigateIfPageFits();
     }
 }

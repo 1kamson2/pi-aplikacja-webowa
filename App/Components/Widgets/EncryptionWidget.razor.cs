@@ -1,34 +1,12 @@
 namespace App.Components.Widgets;
 
-using Core.Algorithm;
-using Core.Database;
-using Core.Histogram;
-using Core.History;
-using Core.Image.Processing;
 using Core.Utility;
-using Microsoft.AspNetCore.Components;
-using Microsoft.Data.Sqlite;
-using Microsoft.JSInterop;
-using Pages.Shared;
 
-public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
+public sealed partial class EncryptionWidget : Widget
 {
-    public static byte[]? encryptedImagePixels;
-    public static double[]? decryptionKey;
-    public static uint width;
-    public static uint height;
-
     public override bool HasContent() => ImageState.FileMetadata?.FiledataBlob is not null;
 
-    public override WidgetPayload InitializePayload()
-    {
-        WidgetPayload payload = new();
-        payload.Type = InstanceType;
-        payload.Action = ActionType;
-        return payload;
-    }
-
-    public void StartEncryption()
+    public async Task StartEncryption()
     {
         if (!HasContent())
         {
@@ -41,7 +19,7 @@ public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
         FileMetadata fileMetadata = ImageState.FileMetadata!;
         if (AlgorithmSingleton.SelectedAlgorithm is null)
         {
-            NotificationsService.Error("Nie wybrano algortymu.");
+            NotificationsService.Error("Nie wybrano algorytmu.");
             return;
         }
 
@@ -70,20 +48,6 @@ public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
 
         ImageState.SetFileMetadata(encryptedFiledata);
         ImageState.SetImageMetadata(encryptedImageMetadata);
-        bool successFiledata = true;
-        bool successImageMetadata = true;
-
-        if (!successFiledata)
-        {
-            NotificationsService.Error("Metadane pliku są niepoprawne.");
-            return;
-        }
-
-        if (!successImageMetadata)
-        {
-            NotificationsService.Error("Metadane obrazu są niepoprawne.");
-            return;
-        }
 
         if (!HistorySingleton.Add(encryptedImageMetadata))
         {
@@ -97,6 +61,7 @@ public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
             return;
         }
 
-        NotificationsService.Info("Obraz został zaszyfrowany.");
+        await EmitSignal();
+        NotificationsService.Info("Przetworzono obraz.");
     }
 }

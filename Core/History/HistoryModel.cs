@@ -109,7 +109,7 @@ public class HistoryModel : IDatabaseAccess<ImageMetadata>
             {
                 "@image_hash" => (object)imageMetadata.ImageHash ?? DBNull.Value,
                 "@image_name" => (object)imageMetadata.Filename ?? DBNull.Value,
-                "@path" => (object)imageMetadata.Path ?? "some/path/to/image",
+                "@path" => imageMetadata.Path ?? string.Empty,
                 "@key" => (object)(Converters.FromDoubleArrayToByteArray(imageMetadata.Key?.Value))
                     ?? DBNull.Value,
                 "@format" => (object)imageMetadata.ImageFormat?.ToString() ?? DBNull.Value,

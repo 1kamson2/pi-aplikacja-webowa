@@ -50,9 +50,7 @@ public class ImageProcessor
         DecryptionKey key = new DecryptionKey(new double[keyLength]);
         using var img = ImageSharp.Load<Rgba32>(fileMetadata.FiledataBlob);
         int pixelBufferLength = GetPixelBufferLength(img.Width, img.Height);
-        byte[] imgPixels = new byte[pixelBufferLength];
-        byte[] encryptedPixels = new byte[imgPixels.Length];
-        img.CopyPixelDataTo(imgPixels);
+        byte[] encryptedPixels = new byte[pixelBufferLength];
         img.CopyPixelDataTo(encryptedPixels);
         ImageCryptoBindings.CryptoStatus status = ImageCryptoBindings.CryptoStatus.Success;
         switch (algorithmId)
@@ -129,9 +127,7 @@ public class ImageProcessor
         using var img = ImageSharp.Load<Rgba32>(fileMetadata.FiledataEncryptedBlob);
         // file is encrypted so while decoding the file, we get the encrypted pixels
         int pixelBufferLength = GetPixelBufferLength(img.Width, img.Height);
-        byte[] encryptedPixels = new byte[pixelBufferLength];
-        byte[] imgPixels = new byte[encryptedPixels.Length];
-        img.CopyPixelDataTo(encryptedPixels);
+        byte[] imgPixels = new byte[pixelBufferLength];
         // we must copy those pixels, because the decrypted pixels will be loaded into the same array
         img.CopyPixelDataTo(imgPixels);
 

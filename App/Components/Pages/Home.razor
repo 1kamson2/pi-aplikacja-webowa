@@ -5,14 +5,14 @@
 
 @using static Shared.WidgetType
 
-<section class="workspace-canvas anim-home" @onwheel=@OnMouseScroll tabindex="999" @onkeydown="OnKeyboardKeyClicked">
-    <div class="workspace-grid">
-        <DragAndDropWidget InstanceType=DragAndDrop>
-            <Content>
-                <img class="icon" src="icons/drag&drop-icon.png" />
-                <span style="font-size: 24px; font-weight: 400; color: var(--widget-text-color);">Przeciągnij i upuść obraz tutaj</span>
-                <small style="font-size: 17px; color: var(--widget-text-color-muted);">lub kliknij, aby wybrać plik</small>
-            </Content>
-        </DragAndDropWidget>
-    </div>
+<section class="workspace-canvas" tabindex="-1" aria-label="Podgląd obrazu"
+         @onwheel="OnMouseScroll" @onkeydown="OnKeyboardKeyClicked">
+    <a class="page-link" href="control-panel">Panel sterowania ↓</a>
+    <DragAndDropWidget InstanceType="DragAndDrop">
+        <Content>
+            <img class="icon" src="icons/drag&amp;drop-icon.png" alt="" />
+            <span class="drop-title">Przeciągnij i upuść obraz tutaj</span>
+            <span class="drop-hint">lub kliknij, aby wybrać plik</span>
+        </Content>
+    </DragAndDropWidget>
 </section>

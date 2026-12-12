@@ -112,7 +112,7 @@ public class HistogramModel : IDatabaseAccess<ImageMetadata>
                 {
                     "@image_hash" => (object?)imageMetadata.ImageHash ?? DBNull.Value,
                     "@image_name" => (object?)imageMetadata.Filename ?? DBNull.Value,
-                    "@path" => (object?)imageMetadata.Path ?? "some/path/to/image",
+                    "@path" => imageMetadata.Path ?? string.Empty,
                     "@format" => (object?)imageMetadata.ImageFormat?.ToString() ?? DBNull.Value,
                     "@width" => (object?)imageMetadata.Dimensions?.Width ?? DBNull.Value,
                     "@height" => (object?)imageMetadata.Dimensions?.Height ?? DBNull.Value,

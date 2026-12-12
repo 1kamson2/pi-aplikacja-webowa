@@ -11,8 +11,4 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.13" />
     <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Algorithm\" />
-    <Folder Include="Singleton\" />
-  </ItemGroup>
 </Project>

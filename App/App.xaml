@@ -3,15 +3,13 @@
   x:Class="App.App"
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-  xmlns:local="clr-namespace:App"
 >
   <Application.Resources>
-    <ResourceDictionary>
-      <!--
-                For information about styling .NET MAUI pages
-                please refer to the documentation:
-                https://go.microsoft.com/fwlink/?linkid=2282329
-            -->
-    </ResourceDictionary>
+    <!--
+      For information about styling .NET MAUI pages
+      please refer to the documentation:
+      https://go.microsoft.com/fwlink/?linkid=2282329
+    -->
+    <Color x:Key="WorkspaceBackground">#0D0F13</Color>
   </Application.Resources>
 </Application>

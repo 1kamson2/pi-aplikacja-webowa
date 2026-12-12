@@ -1,28 +1,19 @@
-﻿@namespace App.Components.Widgets
-@layout Components.Layout.MainLayout
-@inherits BaseWidget<WidgetPayload>;
-@using Pages.Shared;
+@namespace App.Components.Widgets
+@inherits Widget
 
-<div class="widget" @onclick=StartDecryption>
-    <div class="widget-header-group">
+<button type="button" class="widget" @onclick="StartDecryption">
+    <span class="widget-header-group">
         <span class="widget-title">Odszyfruj obraz</span>
         <span class="widget-desc">Odszyfruj obraz wybranym algorytmem.</span>
-    </div>
-
-    @if (!HasContent())
-    {
-        <div class="widget-body-content">
-            <div class="widget-status-group">
+    </span>
+    <span class="widget-body-content">
+        @if (!HasContent())
+        {
+            <span class="widget-status-group">
                 <span class="pulse-dot waiting-dot"></span>
-                <span class="status-label">Brak zaszyfrowanego bufora</span>
-            </div>
-            <span class="widget-badge">@AlgorithmSingleton.SelectedAlgorithmName()</span>
-        </div>
-    }
-    else
-    {
-        <div class="widget-body-content">
-            <span class="widget-badge">@AlgorithmSingleton.SelectedAlgorithmName()</span>
-        </div>
-    }
-</div>
+                <span class="status-label">Brak zaszyfrowanego obrazu</span>
+            </span>
+        }
+        <span class="widget-badge">@AlgorithmSingleton.SelectedAlgorithmName()</span>
+    </span>
+</button>

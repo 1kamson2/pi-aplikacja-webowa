@@ -4,9 +4,12 @@
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
   xmlns:components="clr-namespace:App.Components"
-  xmlns:local="clr-namespace:App"
+  BackgroundColor="{StaticResource WorkspaceBackground}"
 >
-  <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
+  <BlazorWebView
+    BackgroundColor="{StaticResource WorkspaceBackground}"
+    HostPage="wwwroot/index.html"
+  >
     <BlazorWebView.RootComponents>
       <RootComponent ComponentType="{x:Type components:Routes}" Selector="#app" />
     </BlazorWebView.RootComponents>

@@ -1,76 +1,59 @@
+using App.Components.Pages.Shared;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
 namespace App.Components.Pages;
 
-using Core.Image.Processing;
-using global::App.Components.Widgets;
-using Shared;
-using static Shared.WidgetAction;
-using static Shared.WidgetType;
-
 public partial class ControlPanel : BasePage
 {
-    private bool _isPopupOpen = false;
-    private WidgetType? _lastWidgetCallingPopup = null;
+    private WidgetType? _popup;
+    private ElementReference _dialog;
+    private bool _focusDialog;
+
+    private string PopupTitle =>
+        _popup switch
+        {
+            WidgetType.History => "Historia szyfrowania",
+            WidgetType.Histograms => "Histogramy",
+            WidgetType.Algorithms => "Algorytmy",
+            _ => string.Empty,
+        };
 
     public ControlPanel()
     {
         Destination = "/";
     }
 
-    public async Task OnWidgetClicked(WidgetPayload e)
+    private void OpenWidget(WidgetPayload payload)
     {
-        switch (e.Action)
+        _popup = payload.Type;
+        _focusDialog = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusDialog && _popup is not null)
         {
-            case WidgetAction.OpenPopup:
-                _isPopupOpen = true;
-                _lastWidgetCallingPopup = e.Type;
-                break;
-            case WidgetAction.ClosePopup:
-                _isPopupOpen = false;
-                _lastWidgetCallingPopup = null;
-                break;
+            _focusDialog = false;
+            await _dialog.FocusAsync();
         }
     }
 
-    public void OnButtonClicked(ButtonPayload e)
-    {
-        switch (e.Action)
-        {
-            case WidgetAction.Accept or WidgetAction.ClosePopup:
-                _isPopupOpen = false;
-                break;
-        }
-    }
+    private void CloseWidget() => _popup = null;
 
-    public override void OnMouseScroll(WheelEventArgs e)
+    public override async Task OnMouseScroll(WheelEventArgs e)
     {
         // Turn off scrolling when a popup is open, to avoid accidental navigation.
-        if (_isPopupOpen)
-        {
-            return;
-        }
-
-        if (e.DeltaY < 0)
-        {
-            NavigationManager.NavigateTo(Destination);
-        }
+        if (_popup is null && e.DeltaY < 0 && !e.CtrlKey)
+            await NavigateIfPageFits();
     }
 
-    public override void OnKeyboardKeyClicked(KeyboardEventArgs e)
+    public override async Task OnKeyboardKeyClicked(KeyboardEventArgs e)
     {
         // Turn off keyboard navigation when a popup is open, to avoid accidental navigation.
-        if (_isPopupOpen)
-        {
-            return;
-        }
-
-        switch (e.Key)
-        {
-            case "ArrowUp":
-                NavigationManager.NavigateTo(Destination);
-                break;
-        }
+        if (e.Key == "Escape")
+            CloseWidget();
+        else if (_popup is null && e.Key == "ArrowUp")
+            await NavigateIfPageFits();
     }
 }
