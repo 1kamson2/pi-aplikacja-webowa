@@ -40,6 +40,7 @@ public sealed class AlgorithmSingleton
             AlgorithmId.Blur
         ),
     };
+    public event Action? SelectionChanged;
     public AlgorithmEntry? SelectedAlgorithm { get; private set; }
 
     public string SelectedAlgorithmName() => SelectedAlgorithm?.Name ?? "Nie wybrano algorytmu";
@@ -62,6 +63,7 @@ public sealed class AlgorithmSingleton
     {
         lock (_lock)
             SelectedAlgorithm = _entries.FirstOrDefault(e => e.Name == name);
+        SelectionChanged?.Invoke();
     }
 
     public bool Add(AlgorithmEntry entry)

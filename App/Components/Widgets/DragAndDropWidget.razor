@@ -1,10 +1,10 @@
 ﻿@namespace App.Components.Widgets
-@layout Components.Layout.MainLayout
+@implements IDisposable
 @inherits Widget
 
 <div class="drag-drop-layout @(HasContent() ? "has-active-image" : "")">
     <div @oncontextmenu="ClearImage" @oncontextmenu:preventDefault
-         @onwheel="OnWheel" @onwheel:stopPropagation="@(ImageState.FileMetadata?.FiledataEncryptedBlob is not null)"
+         @onwheel="OnWheel"
          class="drag-and-drop-zone">
         <InputFile OnChange="OnFileSelected" accept=".png,image/png,.jpg,image/jpeg" class="drop-input" title="" aria-label="Wybierz obraz PNG lub JPG" />
 
@@ -24,18 +24,6 @@
                     }
                 </div>
             </div>
-
-            @if (slides.Count > 1)
-            {
-                <div class="drop-tabs" @oncontextmenu:stopPropagation="true">
-                    @foreach (var s in slides)
-                    {
-                        <button type="button" @key="s.Kind"
-                                class="drop-tab @(s.Kind == _slide ? "active" : "")"
-                                @onclick="() => SelectSlide(s.Kind)">@s.Label</button>
-                    }
-                </div>
-            }
         }
         else
         {
@@ -46,10 +34,17 @@
     @if (HasContent())
     {
         <div class="file-info-inline">
-            <div class="file-name-text" title="@ImageState.FileMetadata?.Filename">@ImageState.FileMetadata?.Filename</div>
-            <div class="file-size-text">@String.Format("{0:0.00}", ImageSizeInMB()) MB</div>
-            <button class="widget-btn widget-remove" @onclick="ClearImage" title="Usuń plik">
-                <span>Usuń plik</span>
+            <div class="widget-meta">
+                <strong title="@ImageState.FileMetadata?.Filename">@ImageState.FileMetadata?.Filename</strong>
+                <small>@String.Format("{0:0.00}", ImageSizeInMB()) MB</small>
+            </div>
+            @if (ImageState.FileMetadata?.FiledataEncryptedBlob is { Length: > 0 })
+            {
+                <VersionSwitch Result="@(_slide == SlideKind.Encrypted)"
+                               ResultChanged="value => SelectSlide(value ? SlideKind.Encrypted : SlideKind.Original)" />
+            }
+            <button type="button" class="widget-btn widget-remove" @onclick="ClearImage">
+                <span>Usuń z podglądu</span>
             </button>
         </div>
     }

@@ -1,25 +1,10 @@
 @namespace App.Components.Widgets
 @inherits Widget
 
-<button type="button" class="widget" @onclick="OnClickSaveImage">
-    <span class="widget-header-group">
-        <span class="widget-title">Zapisz obraz</span>
-        <span class="widget-desc">Zapisz przetworzony obraz jako plik PNG.</span>
-    </span>
-    <span class="widget-body-content">
-        @if (!HasContent())
-        {
-            <span class="widget-status-group">
-                <span class="pulse-dot waiting-dot"></span>
-                <span class="status-label">Brak obrazu do zapisania</span>
-            </span>
-        }
-        else
-        {
-            <span class="widget-status-group">
-                <span class="pulse-dot"></span>
-                <span class="status-label">Gotowy do zapisu</span>
-            </span>
-        }
-    </span>
+<button type="button" disabled="@(!Ready)" @onclick="OnClickSaveImage"
+        title="@(Ready ? "Zapisz wynik jako PNG" : "Najpierw przetwórz obraz")" aria-label="Zapisz obraz">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+    </svg>
+    <span>Zapisz obraz</span>
 </button>

@@ -1,5 +1,58 @@
-﻿@namespace App.Components.Layout
+@namespace App.Components.Layout
 @inherits LayoutComponentBase
+@using global::App.Components.Pages.Shared
+@inject global::App.Services.ImageStateService ImageState
 
-@Body
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="10" width="18" height="12" rx="3" />
+                <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2" />
+            </svg>
+            <span>Szyfrowanie<br />obrazów</span>
+        </div>
+        <nav aria-label="Nawigacja główna">
+            <NavLink href="/" Match="NavLinkMatch.All" title="Podgląd" aria-label="Podgląd">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3" />
+                    <circle cx="9" cy="9" r="2" />
+                    <path d="m3 18 5-5 3 3 5-6 5 6" />
+                </svg>
+                <span>Podgląd</span>
+            </NavLink>
+            <NavLink href="/algorithms" title="@($"Algorytmy – {AlgorithmSingleton.SelectedAlgorithmName()}")" aria-label="Algorytmy">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+                    <circle cx="8.5" cy="7" r="2.5" /><circle cx="15.5" cy="17" r="2.5" />
+                </svg>
+                <span>Algorytmy</span>
+            </NavLink>
+            <NavLink href="/history" title="Historia" aria-label="Historia">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2" />
+                </svg>
+                <span>Historia</span>
+            </NavLink>
+            <NavLink href="/histograms" title="Histogramy" aria-label="Histogramy">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 3v18h18M7 17v-6m4 6V5m4 12V8m4 9v-4" />
+                </svg>
+                <span>Histogramy</span>
+            </NavLink>
+        </nav>
+        <div class="actions">
+            <a class="selection" href="/algorithms" title="@AlgorithmSingleton.SelectedAlgorithmName()">
+                <span>Algorytm</span>
+                <strong>@(AlgorithmSingleton.SelectedAlgorithm?.Name ?? "Wybierz algorytm")</strong>
+            </a>
+            <EncryptionWidget InstanceType="WidgetType.Encryption" ActionType="WidgetAction.StartEncryption"
+                              HasImage="@(ImageState.FileMetadata?.FiledataBlob is not null)"
+                              Algorithm="AlgorithmSingleton.SelectedAlgorithm" />
+            <SaveImageWidget InstanceType="WidgetType.SaveImage"
+                             Ready="@(ImageState.FileMetadata?.FiledataEncryptedBlob is not null)" />
+        </div>
+    </aside>
+    <main>@Body</main>
+</div>
 <NotificationWidget />

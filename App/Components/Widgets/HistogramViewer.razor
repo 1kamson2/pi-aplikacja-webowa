@@ -1,0 +1,42 @@
+@namespace App.Components.Widgets
+@inject IJSRuntime JS
+
+<dialog @ref="_dialog" class="gallery-dialog" aria-label="Podgląd histogramu" @onkeydown="HandleKey">
+    @if (_index >= 0 && _index < Entries.Count)
+    {
+        var entry = Entries[_index];
+        var counts = _showResult ? entry.Result : entry.Original;
+        <header>
+            <div class="widget-meta" aria-live="polite">
+                <strong title="@entry.Filename">@entry.Filename</strong>
+                <small>@(_showResult ? "Wynik" : "Oryginał") · Entropia RGB @counts.Entropy.ToString("F4") bit</small>
+            </div>
+            <form method="dialog">
+                <button type="submit" class="widget-btn" aria-label="Zamknij podgląd" title="Zamknij (Esc)" autofocus>×</button>
+            </form>
+        </header>
+        <section>
+            <div class="options">
+                <div class="controls" role="group" aria-label="Kanały kolorów">
+                    @foreach (var channel in Channels)
+                    {
+                        <button type="button" class="widget-btn @channel" aria-pressed="@(_channel == channel ? "true" : "false")"
+                                @onclick="() => _channel = channel">@channel</button>
+                    }
+                </div>
+                <HistogramScale @bind-Logarithmic="_logarithmic" />
+            </div>
+            <HistogramPlot Counts="counts" Channel="_channel" Logarithmic="_logarithmic" />
+        </section>
+        <footer>
+            <VersionSwitch @bind-Result="_showResult" />
+            <div class="controls">
+                <button type="button" class="widget-btn" disabled="@(_index == 0)" @onclick="() => Move(-1)"
+                        aria-label="Poprzedni wpis" title="Poprzedni wpis (←)">←</button>
+                <span class="position" aria-live="polite">@(_index + 1) / @Entries.Count</span>
+                <button type="button" class="widget-btn" disabled="@(_index == Entries.Count - 1)" @onclick="() => Move(1)"
+                        aria-label="Następny wpis" title="Następny wpis (→)">→</button>
+            </div>
+        </footer>
+    }
+</dialog>

@@ -1,0 +1,11 @@
+.scale-choice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--widget-text-color-muted);
+}
+.scale-choice button {
+    padding-inline: 10px;
+}

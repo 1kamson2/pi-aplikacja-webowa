@@ -1,0 +1,8 @@
+@namespace App.Components.Widgets
+
+<div class="segmented-control" role="group" aria-label="Wersja obrazu">
+    <button type="button" aria-pressed="@(Result ? "false" : "true")"
+            @onclick="() => ResultChanged.InvokeAsync(false)">Oryginał</button>
+    <button type="button" aria-pressed="@(Result ? "true" : "false")"
+            @onclick="() => ResultChanged.InvokeAsync(true)">Wynik</button>
+</div>

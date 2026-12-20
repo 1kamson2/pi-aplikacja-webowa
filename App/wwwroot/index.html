@@ -23,9 +23,22 @@
     </div>
 
     <script>
-      window.workspaceFits = () =>
-        document.documentElement.scrollHeight <= window.innerHeight;
+      window.showGallery = (dialog) => {
+        if (!dialog.open) dialog.showModal();
+      };
+
+      window.confirmRemoval = (dialog) =>
+        new Promise((resolve) => {
+          dialog.returnValue = "";
+          dialog.addEventListener(
+            "close",
+            () => resolve(dialog.returnValue === "remove"),
+            { once: true },
+          );
+          dialog.showModal();
+        });
     </script>
+    <script src="history-viewer.js" defer></script>
     <script src="_framework/blazor.webview.js" autostart="false"></script>
   </body>
 </html>

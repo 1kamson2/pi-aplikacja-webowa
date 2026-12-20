@@ -7,6 +7,16 @@ namespace App.Components.Widgets;
 
 public partial class DragAndDropWidget : Widget
 {
+    protected override void OnInitialized() => ImageState.Changed += Refresh;
+
+    private void Refresh()
+    {
+        _lastSlideCount = 0;
+        StateHasChanged();
+    }
+
+    public void Dispose() => ImageState.Changed -= Refresh;
+
     private const float MaxFileSizeInMB = 5;
     private readonly float MaxFileSizeInBytes = UtilityFile.ConvertUnits(
         UtilityFile.SizeUnits.MegaByte,
@@ -31,7 +41,7 @@ public partial class DragAndDropWidget : Widget
         if (ImageState.FileMetadata?.FiledataBlob is { Length: > 0 } o)
             list.Add((SlideKind.Original, "Oryginał", o));
         if (ImageState.FileMetadata?.FiledataEncryptedBlob is { Length: > 0 } e)
-            list.Add((SlideKind.Encrypted, "Zaszyfrowany", e));
+            list.Add((SlideKind.Encrypted, "Wynik", e));
         return list;
     }
 

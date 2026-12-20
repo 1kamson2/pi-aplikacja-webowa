@@ -1,72 +1,48 @@
 @namespace App.Components.Widgets
-@layout Layout.MainLayout
 @inherits Widget
-@using Core.Histogram
+
+<header class="histogram-heading">
+    <h1 id="histograms-title">Histogramy</h1>
+    @if (HasContent())
+    {
+        <HistogramScale @bind-Logarithmic="_logarithmic" />
+    }
+</header>
 
 @if (!HasContent())
 {
     <div class="widget-empty-container">
-        <p class="widget-empty">Brak histogramów</p>
+        <p>Po przetworzeniu obrazu zobaczysz tu histogramy obu wersji.</p>
+        <a class="widget-btn" href="/">Wybierz obraz</a>
     </div>
 }
 else
 {
-    <div class="widget-list">
-        @foreach (var entry in HistogramSingleton.Entries)
+    <div class="widget-list histogram-list">
+        @for (int i = 0; i < _entries.Count; i++)
         {
-            HistogramCounts histogramCounts = entry.HistogramCounts;
-            var peak = Math.Max(
-                histogramCounts.Red.Max(),
-                Math.Max(histogramCounts.Green.Max(), histogramCounts.Blue.Max())
-            );
-            var axisMax = Math.Max(4, (peak + 3) / 4 * 4);
-
-            <div class="widget-inner-item histogram-card" @key="entry.ImageHash">
-                <div class="histogram-chart-wrapper">
-                    <span class="histogram-y-title">Liczba pikseli</span>
-
-                    <div class="histogram-y-axis">
-                        <span>@axisMax</span>
-                        <span>@(axisMax * 3 / 4)</span>
-                        <span>@(axisMax / 2)</span>
-                        <span>@(axisMax / 4)</span>
-                        <span>0</span>
-                    </div>
-
-                    <svg class="histogram-chart" role="img" aria-label="Histogram RGB – @entry.Filename" viewBox="0 0 256 100" preserveAspectRatio="none">
-                        <line class="hist-grid" x1="0" y1="0" x2="256" y2="0" />
-                        <line class="hist-grid" x1="0" y1="25" x2="256" y2="25" />
-                        <line class="hist-grid" x1="0" y1="50" x2="256" y2="50" />
-                        <line class="hist-grid" x1="0" y1="75" x2="256" y2="75" />
-
-                        <line class="hist-grid" x1="32" y1="0" x2="32" y2="100" />
-                        <line class="hist-grid" x1="64" y1="0" x2="64" y2="100" />
-                        <line class="hist-grid" x1="96" y1="0" x2="96" y2="100" />
-                        <line class="hist-grid" x1="128" y1="0" x2="128" y2="100" />
-                        <line class="hist-grid" x1="160" y1="0" x2="160" y2="100" />
-                        <line class="hist-grid" x1="192" y1="0" x2="192" y2="100" />
-                        <line class="hist-grid" x1="224" y1="0" x2="224" y2="100" />
-
-                        <line class="hist-axis" x1="0" y1="0" x2="0" y2="100" />
-                        <line class="hist-axis" x1="0" y1="100" x2="256" y2="100" />
-
-                        <polyline class="ch-red" points="@Points(histogramCounts.Red, axisMax)" />
-                        <polyline class="ch-green" points="@Points(histogramCounts.Green, axisMax)" />
-                        <polyline class="ch-blue" points="@Points(histogramCounts.Blue, axisMax)" />
-                    </svg>
-
-                    <div class="histogram-x-axis">
-                        <span>0</span><span>64</span><span>128</span><span>192</span><span>255</span>
-                    </div>
-                    <span class="histogram-x-title">Wartość kanału</span>
-
-                    <div class="histogram-channels-legend">
-                        <span class="leg-r">R</span>
-                        <span class="leg-g">G</span>
-                        <span class="leg-b">B</span>
-                    </div>
+            int index = i;
+            var entry = _entries[index];
+            <article class="widget-inner-item histogram-card" @key="entry.ImageHash">
+                <div class="comparison">
+                    @foreach (bool result in new[] { false, true })
+                    {
+                        var counts = result ? entry.Result : entry.Original;
+                        string version = result ? "Wynik" : "Oryginał";
+                        <button type="button" class="preview" aria-haspopup="dialog"
+                                aria-label="@($"Powiększ histogram – {entry.Filename}, {version}")"
+                                @onclick="() => _viewer.Open(index, result, _logarithmic)">
+                            <span class="caption">
+                                @version
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+                                    <path d="M2 6V2H6 M10 2H14V6 M14 10V14H10 M6 14H2V10" />
+                                </svg>
+                            </span>
+                            <HistogramPlot Counts="counts" Compact="true" Logarithmic="_logarithmic" />
+                            <span class="entropy">Entropia RGB @counts.Entropy.ToString("F4") bit</span>
+                        </button>
+                    }
                 </div>
-
                 <div class="card-footer">
                     <div class="widget-meta">
                         <strong title="@entry.Filename">@entry.Filename</strong>
@@ -74,20 +50,17 @@ else
                         {
                             <small title="@entry.Source">@entry.Source</small>
                         }
-                        <small>Entropia: @histogramCounts.Entropy.ToString("F4") bit</small>
                     </div>
-                    <button class="widget-btn widget-remove" aria-label="Usuń wpis" title="Usuń" @onclick="() => TryRemove(entry.ImageHash)" @onclick:stopPropagation="true">
-                        <span>✕</span>
-                    </button>
+                    <RemovalButton IconOnly="true" Label="@($"Usuń wpis – {entry.Filename}")"
+                                   Question="@($"Usunąć parę histogramów dla pliku {entry.Filename}?")"
+                                   OnRemove="() => TryRemove(entry.ImageHash)" />
                 </div>
-            </div>
+            </article>
         }
     </div>
-}
-
-@if (HasContent())
-{
+    <HistogramViewer Entries="_entries" @ref="_viewer" />
     <div class="widget-footer">
-        <button class="widget-btn widget-remove" @onclick="() => HistogramSingleton.Clear()">Wyczyść histogramy</button>
+        <RemovalButton Label="Wyczyść histogramy" Question="Usunąć wszystkie histogramy? Historia pozostanie dostępna."
+                       OnRemove="Clear" />
     </div>
 }

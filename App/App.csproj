@@ -72,7 +72,8 @@
       Include="Microsoft.AspNetCore.Components.WebView.Maui"
       Version="$(MauiVersion)"
     />
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

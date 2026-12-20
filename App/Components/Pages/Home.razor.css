@@ -1,16 +1,17 @@
-.workspace-canvas {
-  --entry-offset: 100vh;
-  animation: enter-workspace 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 .icon {
-  width: clamp(48px, 8vw, 80px);
-  filter: brightness(0) invert(1);
-  opacity: 0.9;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 12px;
+  color: var(--widget-text-color-muted);
 }
 .drop-title {
-  font-size: clamp(20px, 2vw, 24px);
+  font-size: clamp(18px, 2vw, 23px);
+  text-wrap: balance;
+}
+.drop-title span {
+  color: var(--accent-text);
 }
 .drop-hint {
+  font-size: 15px;
   color: var(--widget-text-color-muted);
 }
