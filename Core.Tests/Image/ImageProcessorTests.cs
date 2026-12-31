@@ -4,20 +4,13 @@ using Core.Utility;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Xunit;
+using static Tests.TestImages;
 
 namespace Core.Tests.Image;
 
 public class ImageProcessorTests
 {
     private readonly ImageProcessor _processor = new();
-
-    private static byte[] CreatePng(int width = 10, int height = 10)
-    {
-        using var image = new Image<Rgba32>(width, height);
-        using var stream = new MemoryStream();
-        image.SaveAsPng(stream);
-        return stream.ToArray();
-    }
 
     [Fact]
     public void HasCorrectSignature_PngImage_ReturnsPng()

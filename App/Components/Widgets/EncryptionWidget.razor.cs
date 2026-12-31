@@ -4,7 +4,7 @@ using Core.Algorithm;
 using Core.Utility;
 using Microsoft.AspNetCore.Components;
 
-public sealed partial class EncryptionWidget : Widget
+public sealed partial class EncryptionWidget
 {
     [Parameter]
     public bool HasImage { get; set; }
@@ -27,7 +27,7 @@ public sealed partial class EncryptionWidget : Widget
         }
     }
 
-    public override bool HasContent() => ImageState.FileMetadata?.FiledataBlob is not null;
+    private bool HasContent() => ImageState.FileMetadata?.FiledataBlob is not null;
 
     public async Task StartEncryption()
     {

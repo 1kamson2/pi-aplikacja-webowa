@@ -1,6 +1,6 @@
 ﻿@namespace App.Components.Widgets
 @implements IDisposable
-@inherits Widget
+@inject global::App.Services.ImageStateService ImageState
 
 <div class="drag-drop-layout @(HasContent() ? "has-active-image" : "")">
     <div @oncontextmenu="ClearImage" @oncontextmenu:preventDefault
@@ -27,7 +27,7 @@
         }
         else
         {
-            @Content
+            @ChildContent
         }
     </div>
 

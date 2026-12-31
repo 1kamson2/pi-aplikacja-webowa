@@ -1,7 +1,6 @@
 @namespace App.Components.Widgets
-@inherits Widget
 
-@if (!HasContent())
+@if (AlgorithmSingleton.Entries.Count == 0)
 {
     <div class="widget-empty-container">Brak algorytmów</div>
 }

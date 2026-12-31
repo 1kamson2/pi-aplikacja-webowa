@@ -3,12 +3,12 @@ namespace App.Components.Widgets;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Components;
 
-public partial class SaveImageWidget : Widget
+public partial class SaveImageWidget
 {
     [Parameter]
     public bool Ready { get; set; }
 
-    public override bool HasContent() => ImageState.FileMetadata?.FiledataEncryptedBlob is not null;
+    private bool HasContent() => ImageState.FileMetadata?.FiledataEncryptedBlob is not null;
 
     public async Task OnClickSaveImage()
     {

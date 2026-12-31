@@ -14,14 +14,40 @@ section {
     gap: 8px;
 }
 
-.options button {
-    min-width: 40px;
-    font-weight: 600;
+.bins {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: var(--widget-text-color-muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
 }
 
-.options button[aria-pressed="true"] {
-    background: var(--widget-accent-soft);
-    border-color: currentColor;
+.options .segmented-control {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.options .segmented-control::before {
+    width: calc(25% - 1.5px);
+    transform: translateX(0);
+}
+
+.options .segmented-control:has(button:nth-child(2)[aria-pressed="true"])::before {
+    transform: translateX(100%);
+}
+
+.options .segmented-control:has(button:nth-child(3)[aria-pressed="true"])::before {
+    transform: translateX(200%);
+}
+
+.options .segmented-control:has(button:nth-child(4)[aria-pressed="true"])::before {
+    transform: translateX(300%);
+}
+
+.options button {
+    min-width: 42px;
+    padding-inline: 9px;
 }
 
 .options .R { color: #ff8283; }

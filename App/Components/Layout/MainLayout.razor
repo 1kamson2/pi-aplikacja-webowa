@@ -1,6 +1,5 @@
 @namespace App.Components.Layout
 @inherits LayoutComponentBase
-@using global::App.Components.Pages.Shared
 @inject global::App.Services.ImageStateService ImageState
 
 <div class="app-shell">
@@ -46,11 +45,9 @@
                 <span>Algorytm</span>
                 <strong>@(AlgorithmSingleton.SelectedAlgorithm?.Name ?? "Wybierz algorytm")</strong>
             </a>
-            <EncryptionWidget InstanceType="WidgetType.Encryption" ActionType="WidgetAction.StartEncryption"
-                              HasImage="@(ImageState.FileMetadata?.FiledataBlob is not null)"
+            <EncryptionWidget HasImage="@(ImageState.FileMetadata?.FiledataBlob is not null)"
                               Algorithm="AlgorithmSingleton.SelectedAlgorithm" />
-            <SaveImageWidget InstanceType="WidgetType.SaveImage"
-                             Ready="@(ImageState.FileMetadata?.FiledataEncryptedBlob is not null)" />
+            <SaveImageWidget Ready="@(ImageState.FileMetadata?.FiledataEncryptedBlob is not null)" />
         </div>
     </aside>
     <main>@Body</main>

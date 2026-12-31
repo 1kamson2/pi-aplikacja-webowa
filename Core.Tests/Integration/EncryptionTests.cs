@@ -1,9 +1,9 @@
 using Core.Algorithm;
 using Core.Image.Processing;
 using Core.Utility;
-using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Xunit;
+using static Tests.TestImages;
 using ImageSharp = SixLabors.ImageSharp.Image;
 
 namespace Core.Tests.Integration;
@@ -12,17 +12,6 @@ namespace Core.Tests.Integration;
 public class EncryptionTests
 {
     private readonly ImageProcessor _processor = new();
-
-    private static FileMetadata CreateTestImage(int width = 128, int height = 128)
-    {
-        byte[] pixels = new byte[width * height * 4];
-        new Random(42).NextBytes(pixels);
-
-        using var image = ImageSharp.LoadPixelData<Rgba32>(pixels, width, height);
-        using var stream = new MemoryStream();
-        image.SaveAsPng(stream);
-        return new FileMetadata { Filename = "test.png", FiledataBlob = stream.ToArray() };
-    }
 
     private static byte[] GetPixels(byte[] data)
     {

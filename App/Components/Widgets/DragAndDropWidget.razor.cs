@@ -1,12 +1,16 @@
 using System.Diagnostics;
 using Core.Utility;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 
 namespace App.Components.Widgets;
 
-public partial class DragAndDropWidget : Widget
+public partial class DragAndDropWidget
 {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
     protected override void OnInitialized() => ImageState.Changed += Refresh;
 
     private void Refresh()
@@ -79,12 +83,13 @@ public partial class DragAndDropWidget : Widget
     {
         if (_urlCache.TryGetValue(kind, out var c) && ReferenceEquals(c.Ref, data))
             return c.Url;
-        var url = "data:image/png;base64," + Convert.ToBase64String(data);
+        string mimeType = data[0] == 0xFF ? "image/jpeg" : "image/png";
+        var url = $"data:{mimeType};base64,{Convert.ToBase64String(data)}";
         _urlCache[kind] = (data, url);
         return url;
     }
 
-    public override bool HasContent() =>
+    private bool HasContent() =>
         ImageState.FileMetadata?.FiledataBlob?.Length > 0
         || ImageState.FileMetadata?.FiledataEncryptedBlob?.Length > 0;
 

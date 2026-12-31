@@ -11,6 +11,8 @@ public partial class HistogramViewer
     public IReadOnlyList<HistogramEntry> Entries { get; set; } = [];
 
     private static readonly HistogramChannel[] Channels = Enum.GetValues<HistogramChannel>();
+    private static readonly int[] BinCounts = [32, 64, 128, 256];
+    private int _binCount = 64;
     private ElementReference _dialog;
     private int _index = -1;
     private bool _showResult;

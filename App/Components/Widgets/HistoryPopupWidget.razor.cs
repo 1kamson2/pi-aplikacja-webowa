@@ -6,7 +6,7 @@ using SixLabors.ImageSharp.Formats.Png;
 
 namespace App.Components.Widgets;
 
-public partial class HistoryPopupWidget : Widget, IDisposable
+public partial class HistoryPopupWidget : IDisposable
 {
     private const int ThumbnailSize = 320;
     private Dictionary<string, ImageMetadata> _entries = [];
@@ -27,7 +27,7 @@ public partial class HistoryPopupWidget : Widget, IDisposable
         }
     }
 
-    public override bool HasContent() => _entries.Count > 0;
+    private bool HasContent() => _entries.Count > 0;
 
     [JSInvokable]
     public async Task<byte[]?> ReadHistoryImage(string hash, int version, bool thumbnail)

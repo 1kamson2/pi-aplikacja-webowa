@@ -2,7 +2,7 @@ namespace App.Components.Widgets;
 
 using Core.Histogram;
 
-public partial class HistogramsPopupWidget : Widget
+public partial class HistogramsPopupWidget
 {
     private IReadOnlyList<HistogramEntry> _entries = [];
     private bool _logarithmic;
@@ -10,7 +10,7 @@ public partial class HistogramsPopupWidget : Widget
 
     protected override void OnInitialized() => _entries = HistogramSingleton.Entries;
 
-    public override bool HasContent() => _entries.Count > 0;
+    private bool HasContent() => _entries.Count > 0;
 
     private void TryRemove(string hash)
     {

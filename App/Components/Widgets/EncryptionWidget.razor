@@ -1,5 +1,5 @@
 @namespace App.Components.Widgets
-@inherits Widget
+@inject global::App.Services.ImageStateService ImageState
 @inject NavigationManager Navigation
 
 <button type="button" class="process-action" disabled="@(!HasImage || Algorithm is null || _busy)"

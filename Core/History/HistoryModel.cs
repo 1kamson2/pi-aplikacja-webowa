@@ -81,6 +81,9 @@ public class HistoryModel : IDatabaseAccess<ImageMetadata>
                 .WithImageHash(reader["image_hash"].ToString())
                 .WithFilename(reader["image_name"].ToString())
                 .WithPath(reader["path"].ToString())
+                .WithKey(
+                    new DecryptionKey(Converters.FromByteArrayToDoubleArray((byte[])reader["key"]))
+                )
                 .WithImageFormat(reader["format"].ToString())
                 .WithDimensions(
                     new(Convert.ToUInt32(reader["width"]), Convert.ToUInt32(reader["height"]))
@@ -126,11 +129,6 @@ public class HistoryModel : IDatabaseAccess<ImageMetadata>
         }
         command.ExecuteNonQuery();
         return imageMetadata;
-    }
-
-    public List<ImageMetadata> ExecuteUpdate(string sqlKey)
-    {
-        return new();
     }
 
     public bool ExecuteDelete(string sqlKey, string key)

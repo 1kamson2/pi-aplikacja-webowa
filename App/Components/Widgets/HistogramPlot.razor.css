@@ -53,11 +53,10 @@
 polyline {
     stroke: currentColor;
     fill: currentColor;
-    fill-opacity: .13;
+    fill-opacity: .07;
     stroke-linejoin: round;
-    stroke-width: 1.65;
+    stroke-width: 1.5;
     vector-effect: non-scaling-stroke;
-    mix-blend-mode: screen;
 }
 
 .compact polyline {

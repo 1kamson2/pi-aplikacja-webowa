@@ -76,13 +76,29 @@ public sealed class AlgorithmSingleton
     public bool Remove(string hash)
     {
         lock (_lock)
-            return _entries.RemoveAll(e => e.Name == hash) > 0;
+        {
+            if (_entries.RemoveAll(e => e.Name == hash) == 0)
+                return false;
+            if (SelectedAlgorithm?.Name != hash)
+                return true;
+
+            SelectedAlgorithm = null;
+        }
+        SelectionChanged?.Invoke();
+        return true;
     }
 
     public bool Clear()
     {
         lock (_lock)
+        {
             _entries.Clear();
+            if (SelectedAlgorithm is null)
+                return true;
+
+            SelectedAlgorithm = null;
+        }
+        SelectionChanged?.Invoke();
         return true;
     }
 }

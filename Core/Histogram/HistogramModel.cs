@@ -130,11 +130,6 @@ public class HistogramModel : IDatabaseAccess<ImageMetadata>
         return imageMetadata;
     }
 
-    public List<ImageMetadata> ExecuteUpdate(string sqlKey)
-    {
-        return new();
-    }
-
     public bool ExecuteDelete(string sqlKey, string key)
     {
         using var connection = new SqliteConnection(AppRepository.ConnString);

@@ -1,5 +1,4 @@
 ﻿using System.Security.Cryptography;
-using System.Text;
 
 namespace Core.Utility;
 
@@ -257,24 +256,5 @@ public static class UtilityFile
     public static string SHA256Hash(byte[] blob)
     {
         return Convert.ToHexString(SHA256.HashData(blob)).ToLowerInvariant();
-    }
-
-    public static string MD5Hash(
-        string? filename,
-        ImageFormat? imageFormat,
-        ImageDimensions? dimensions,
-        bool hasAlpha,
-        byte[] blob
-    )
-    {
-        byte[] header = Encoding.UTF8.GetBytes(
-            $"{filename}|{imageFormat}|{dimensions}|{hasAlpha}|{Convert.ToHexString(blob)}"
-        );
-        // Copy the entire blob array into separate data array to avoid modifying the original blob array
-        byte[] combined = new byte[header.Length + blob.Length];
-        header.CopyTo(combined, 0);
-        blob.CopyTo(combined, header.Length);
-
-        return Convert.ToHexString(MD5.HashData(combined)).ToLowerInvariant();
     }
 }

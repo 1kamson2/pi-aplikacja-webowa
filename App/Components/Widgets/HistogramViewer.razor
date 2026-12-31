@@ -17,16 +17,35 @@
         </header>
         <section>
             <div class="options">
-                <div class="controls" role="group" aria-label="Kanały kolorów">
+                <div class="segmented-control" role="group" aria-label="Kanały kolorów">
                     @foreach (var channel in Channels)
                     {
-                        <button type="button" class="widget-btn @channel" aria-pressed="@(_channel == channel ? "true" : "false")"
-                                @onclick="() => _channel = channel">@channel</button>
+                        <button type="button" class="@channel" aria-pressed="@(_channel == channel ? "true" : "false")"
+                                @onclick="() => _channel = channel">
+                            @if (channel == HistogramChannel.RGB)
+                            {
+                                <span class="R">R</span><span class="G">G</span><span class="B">B</span>
+                            }
+                            else
+                            {
+                                @channel
+                            }
+                        </button>
                     }
+                </div>
+                <div class="bins">
+                    Przedziały
+                    <div class="segmented-control" role="group" aria-label="Liczba przedziałów">
+                        @foreach (int count in BinCounts)
+                        {
+                            <button type="button" aria-pressed="@(_binCount == count ? "true" : "false")"
+                                    @onclick="() => _binCount = count">@count</button>
+                        }
+                    </div>
                 </div>
                 <HistogramScale @bind-Logarithmic="_logarithmic" />
             </div>
-            <HistogramPlot Counts="counts" Channel="_channel" Logarithmic="_logarithmic" />
+            <HistogramPlot Counts="counts" Channel="_channel" BinCount="_binCount" Logarithmic="_logarithmic" />
         </section>
         <footer>
             <VersionSwitch @bind-Result="_showResult" />

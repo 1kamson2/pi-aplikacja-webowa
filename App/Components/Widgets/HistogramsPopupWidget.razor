@@ -1,5 +1,4 @@
 @namespace App.Components.Widgets
-@inherits Widget
 
 <header class="histogram-heading">
     <h1 id="histograms-title">Histogramy</h1>
@@ -46,7 +45,7 @@ else
                 <div class="card-footer">
                     <div class="widget-meta">
                         <strong title="@entry.Filename">@entry.Filename</strong>
-                        @if (!string.IsNullOrWhiteSpace(entry.Source) && entry.Source != "some/path/to/image")
+                        @if (!string.IsNullOrWhiteSpace(entry.Source))
                         {
                             <small title="@entry.Source">@entry.Source</small>
                         }

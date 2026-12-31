@@ -1,7 +1,7 @@
 using Core.Histogram;
 using Core.Utility;
-using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
+using Tests;
 using Xunit;
 
 namespace Core.Tests.Histogram;
@@ -37,9 +37,6 @@ public class HistogramEntryTests
     private static byte[] Png(byte value)
     {
         var color = new Rgba32(value, (byte)(value + 1), (byte)(value + 2));
-        using var image = new Image<Rgba32>(2, 2, color);
-        using var buffer = new MemoryStream();
-        image.SaveAsPng(buffer);
-        return buffer.ToArray();
+        return TestImages.CreatePng(2, 2, color);
     }
 }
