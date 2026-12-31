@@ -1,13 +1,26 @@
 using System.Diagnostics;
-using Core.Image.Processing;
 using Core.Utility;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 
 namespace App.Components.Widgets;
 
-public partial class DragAndDropWidget : Widget
+public partial class DragAndDropWidget
 {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized() => ImageState.Changed += Refresh;
+
+    private void Refresh()
+    {
+        _lastSlideCount = 0;
+        StateHasChanged();
+    }
+
+    public void Dispose() => ImageState.Changed -= Refresh;
+
     private const float MaxFileSizeInMB = 5;
     private readonly float MaxFileSizeInBytes = UtilityFile.ConvertUnits(
         UtilityFile.SizeUnits.MegaByte,
@@ -19,7 +32,6 @@ public partial class DragAndDropWidget : Widget
     {
         Original,
         Encrypted,
-        Decrypted,
     }
 
     private SlideKind _slide = SlideKind.Original;
@@ -33,7 +45,7 @@ public partial class DragAndDropWidget : Widget
         if (ImageState.FileMetadata?.FiledataBlob is { Length: > 0 } o)
             list.Add((SlideKind.Original, "Oryginał", o));
         if (ImageState.FileMetadata?.FiledataEncryptedBlob is { Length: > 0 } e)
-            list.Add((SlideKind.Encrypted, "Zaszyfrowany", e));
+            list.Add((SlideKind.Encrypted, "Wynik", e));
         return list;
     }
 
@@ -50,6 +62,9 @@ public partial class DragAndDropWidget : Widget
 
     private void OnWheel(WheelEventArgs e)
     {
+        if (e.CtrlKey)
+            return;
+
         var slides = Slides();
         if (slides.Count < 2)
             return;
@@ -68,12 +83,13 @@ public partial class DragAndDropWidget : Widget
     {
         if (_urlCache.TryGetValue(kind, out var c) && ReferenceEquals(c.Ref, data))
             return c.Url;
-        var url = "data:image/png;base64," + Convert.ToBase64String(data);
+        string mimeType = data[0] == 0xFF ? "image/jpeg" : "image/png";
+        var url = $"data:{mimeType};base64,{Convert.ToBase64String(data)}";
         _urlCache[kind] = (data, url);
         return url;
     }
 
-    public override bool HasContent() =>
+    private bool HasContent() =>
         ImageState.FileMetadata?.FiledataBlob?.Length > 0
         || ImageState.FileMetadata?.FiledataEncryptedBlob?.Length > 0;
 
@@ -84,10 +100,11 @@ public partial class DragAndDropWidget : Widget
             ImageState.FileMetadata?.FiledataBlob?.Length ?? 0
         );
 
-    private async Task OnFileDeleted(MouseEventArgs e)
+    private void ClearImage()
     {
         ImageState.Clear();
-        await Task.CompletedTask;
+        _urlCache.Clear();
+        _lastSlideCount = 0;
     }
 
     private async Task OnFileSelected(InputFileChangeEventArgs e)
@@ -102,6 +119,7 @@ public partial class DragAndDropWidget : Widget
         {
             using MemoryStream ms = new MemoryStream();
             await e.File.OpenReadStream((long)MaxFileSizeInBytes).CopyToAsync(ms);
+            ClearImage();
             ImageState.SetFileMetadata(
                 new FileMetadata.FileMetadataBuilder()
                     .WithFilename(e.File.Name)
@@ -113,7 +131,7 @@ public partial class DragAndDropWidget : Widget
         {
             ImageState.Clear();
             NotificationsService.Error(
-                $"Nieobsługiwany typ obrazu.",
+                "Nieobsługiwany typ obrazu.",
                 "Obsługiwane typy to PNG i JPG"
             );
             Debug.WriteLine(ex.Message);

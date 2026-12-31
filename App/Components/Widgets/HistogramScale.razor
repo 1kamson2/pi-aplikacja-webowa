@@ -1,0 +1,11 @@
+@namespace App.Components.Widgets
+
+<div class="scale-choice">
+    <span>Skala Y</span>
+    <div class="segmented-control" role="group" aria-label="Skala osi Y">
+        <button type="button" aria-pressed="@(Logarithmic ? "false" : "true")"
+                @onclick="() => LogarithmicChanged.InvokeAsync(false)">Liniowa</button>
+        <button type="button" aria-pressed="@(Logarithmic ? "true" : "false")"
+                @onclick="() => LogarithmicChanged.InvokeAsync(true)">Logarytmiczna</button>
+    </div>
+</div>

@@ -1,68 +1,80 @@
-﻿@namespace App.Components.Widgets
-@layout Layout.MainLayout
-@inherits Widget
-@using static Pages.Shared.WidgetAction
+@namespace App.Components.Widgets
+@inject IJSRuntime JS
 
-<div class="widget popup">
-    <div class="popup-header">
-        <span class="popup-title">Historia szyfrowania</span>
-        <Button ActionType=ClosePopup
-                Id=67
-                ActionRequestedEvent=RelayButtonPayload>
-            <Content>
-                ✕
-            </Content>
-        </Button>
+@if (!HasContent())
+{
+    <div class="widget-empty-container">
+        <p>Tu zobaczysz oryginał i wynik po przetworzeniu obrazu.</p>
+        <a class="widget-btn" href="/">Wybierz obraz</a>
     </div>
-
-    @if (!HasContent())
-    {
-        <div class="widget-empty-container">
-            <p class="widget-empty">Brak historii szyfrowania</p>
-        </div>
-    }
-    else
-    {
-        <div class="widget-list">
-            @foreach (var entry in HistorySingleton.Entries)
-            {
-                <div class="widget-inner-item history-card" @key="entry.ImageHash">
-                    <div class="history-encryption-flow-vertical">
-                        <div class="history-img-box">
-                            <img src="data:image/png;base64,@Convert.ToBase64String(entry.FiledataBlob ?? Array.Empty<byte>())" alt="Oryginał" />
-                            <span class="img-badge">Oryginał</span>
-                        </div>
-                        
-                        <div class="encryption-arrow-flow">
-                            <div class="flow-line"></div>
-                            <div class="flow-lock" title="Zaszyfrowano">🔒</div>
-                            <div class="flow-line"></div>
-                        </div>
-
-                        <div class="history-img-box encrypted">
-                            <img src="data:image/png;base64,@Convert.ToBase64String(entry.FiledataEncryptedBlob ?? Array.Empty<byte>())" alt="Zaszyfrowany" />
-                            <span class="img-badge encrypted">Zaszyfrowany</span>
-                        </div>
-                    </div>
-
-                    <div class="history-card-footer">
-                        <div class="widget-meta">
-                            <strong title="@entry.Filename">@Display.TrimString(@entry.Filename, 32)</strong>
-                            <small>Zabezpieczono pomyślnie</small>
-                        </div>
-                        <button class="widget-btn widget-remove file-remove-inline" title="Usuń" @onclick="() => TryRemove(entry.ImageHash)" @onclick:stopPropagation="true">
-                            <span>✕</span>
-                        </button>
-                    </div>
+}
+else
+{
+    <history-gallery class="widget-list" @ref="_gallery">
+        @foreach (var entry in _entries.Values)
+        {
+            <article class="widget-inner-item history-card" data-id="@entry.ImageHash" @key="entry.ImageHash">
+                <div class="thumbnails">
+                    <button class="thumbnail" type="button" aria-haspopup="dialog"
+                            aria-label="Powiększ oryginał – @entry.Filename" title="Powiększ oryginał">
+                        <img data-version="0" alt="Oryginał" />
+                        <span>Oryginał</span>
+                    </button>
+                    <span class="arrow" aria-hidden="true">→</span>
+                    <button class="thumbnail" type="button" aria-haspopup="dialog"
+                            aria-label="Powiększ wynik – @entry.Filename" title="Powiększ wynik">
+                        <img data-version="1" alt="Wynik" />
+                        <span>Wynik</span>
+                    </button>
                 </div>
-            }
-        </div>
-    }
+                <div class="card-footer">
+                    <div class="widget-meta">
+                        <strong title="@entry.Filename">@entry.Filename</strong>
+                        @if (entry.Dimensions is { } size)
+                        {
+                            <small>@size.Width × @size.Height px</small>
+                        }
+                    </div>
+                    <RemovalButton IconOnly="true" Label="@($"Usuń wpis – {entry.Filename}")"
+                                   Question="@($"Usunąć obie wersje obrazu z historii dla pliku {entry.Filename}?")"
+                                   OnRemove="() => TryRemove(entry.ImageHash)" />
+                </div>
+            </article>
+        }
 
-    @if (HasContent())
-    {
-        <div class="widget-footer">
-            <button class="widget-btn widget-remove file-remove-inline" @onclick="() => HistorySingleton.Clear()">Wyczyść historię</button>
-        </div>
-    }
-</div>
+        <dialog class="gallery-dialog" aria-labelledby="viewer-title">
+            <header>
+                <strong id="viewer-title" aria-live="polite"></strong>
+                <form method="dialog">
+                    <button type="submit" class="widget-btn" aria-label="Zamknij podgląd" title="Zamknij (Esc)" autofocus>×</button>
+                </form>
+            </header>
+            <div class="viewport" tabindex="0" role="region" aria-label="Podgląd obrazu. Przesuwaj strzałkami.">
+                <img alt="" draggable="false" decoding="async" />
+                <span role="status"></span>
+            </div>
+            <footer>
+                <div class="segmented-control" role="group" aria-label="Wersja obrazu">
+                    <button type="button" data-version="0">Oryginał</button>
+                    <button type="button" data-version="1">Wynik</button>
+                </div>
+                <div class="controls" role="group" aria-label="Powiększenie">
+                    <button type="button" class="widget-btn" data-action="out" aria-label="Pomniejsz">−</button>
+                    <output aria-label="Powiększenie"></output>
+                    <button type="button" class="widget-btn" data-action="in" aria-label="Powiększ">+</button>
+                    <button type="button" class="widget-btn" data-action="fit">Dopasuj</button>
+                    <button type="button" class="widget-btn" data-action="actual" aria-label="Rozmiar rzeczywisty">1:1</button>
+                </div>
+                <div class="controls">
+                    <button type="button" class="widget-btn" data-action="prev" aria-label="Poprzedni wpis" title="Poprzedni wpis (←)">←</button>
+                    <span class="position" aria-live="polite"></span>
+                    <button type="button" class="widget-btn" data-action="next" aria-label="Następny wpis" title="Następny wpis (→)">→</button>
+                </div>
+            </footer>
+        </dialog>
+    </history-gallery>
+    <div class="widget-footer">
+        <RemovalButton Label="Wyczyść historię" Question="Usunąć wszystkie wpisy z historii? Histogramy pozostaną dostępne."
+                       OnRemove="ClearHistory" />
+    </div>
+}

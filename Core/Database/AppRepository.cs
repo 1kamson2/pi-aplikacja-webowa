@@ -10,8 +10,11 @@ public record SqlQueryMetadata(string Key, string Sql, SqliteParameter[] Paramet
 
 public class AppRepository : Singleton<AppRepository>
 {
-    public static string ConnString { get; private set; } =
-        $"Data Source={ApplicationPaths.ApplicationDatabasePath}";
+    public static string ConnString =>
+        new SqliteConnectionStringBuilder
+        {
+            DataSource = ApplicationPaths.ApplicationDatabasePath,
+        }.ToString();
 
     public AppRepository()
     {

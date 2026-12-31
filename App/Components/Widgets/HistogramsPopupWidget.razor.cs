@@ -1,45 +1,29 @@
-using Microsoft.AspNetCore.Components;
-
 namespace App.Components.Widgets;
 
 using Core.Histogram;
-using Pages.Shared;
 
-public partial class HistogramsPopupWidget : Widget
+public partial class HistogramsPopupWidget
 {
-    [Parameter]
-    public EventCallback<ButtonPayload> ButtonPushedEvent { get; set; }
+    private IReadOnlyList<HistogramEntry> _entries = [];
+    private bool _logarithmic;
+    private HistogramViewer _viewer = null!;
 
-    public override bool HasContent() => HistogramSingleton.Entries.Count > 0;
+    protected override void OnInitialized() => _entries = HistogramSingleton.Entries;
 
-    protected virtual async Task RelayButtonPayload(ButtonPayload e)
+    private bool HasContent() => _entries.Count > 0;
+
+    private void TryRemove(string hash)
     {
-        if (ButtonPushedEvent.HasDelegate)
+        if (HistogramSingleton.Remove(hash))
         {
-            await ButtonPushedEvent.InvokeAsync(e);
+            _entries = HistogramSingleton.Entries;
+            NotificationsService.Info("Usunięto parę histogramów.");
         }
     }
 
-    public void TryRemove(string hash)
+    private void Clear()
     {
-        if (HistogramSingleton.Remove(hash))
-            NotificationsService.Info("Usunięto histogram.");
-    }
-
-    private static string Points(int[] values, int max)
-    {
-        double m = max == 0 ? 1 : max;
-
-        return string.Join(
-            " ",
-            values.Select(
-                (v, i) =>
-                {
-                    double ratio = (double)v / m;
-                    double normalized = Math.Pow(ratio, 0.2);
-                    return FormattableString.Invariant($"{i},{100 - normalized * 100:0.##}");
-                }
-            )
-        );
+        if (HistogramSingleton.Clear())
+            _entries = [];
     }
 }

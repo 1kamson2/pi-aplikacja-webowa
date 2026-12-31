@@ -1,0 +1,31 @@
+.confirmation {
+  width: min(400px, 90vw);
+  border: 1px solid var(--widget-border-color-hover);
+  border-radius: var(--widget-radius-greater);
+  padding: 24px;
+  color: var(--widget-text-color);
+  background: var(--surface-1);
+}
+.confirmation::backdrop {
+  background: rgb(5 6 8 / 75%);
+}
+p {
+  margin: 0 0 24px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+form div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.confirmation .widget-btn {
+  width: auto;
+  padding: 6px 16px;
+}
+.confirmation .widget-remove {
+  color: var(--app-bg-color);
+  background: var(--color-danger);
+  font-weight: 600;
+}

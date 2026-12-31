@@ -1,35 +1,38 @@
 namespace App.Components.Widgets;
 
 using Core.Algorithm;
-using Core.Database;
-using Core.Histogram;
-using Core.History;
-using Core.Image.Processing;
 using Core.Utility;
 using Microsoft.AspNetCore.Components;
-using Microsoft.Data.Sqlite;
-using Microsoft.JSInterop;
-using Pages.Shared;
 
-public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
+public sealed partial class EncryptionWidget
 {
-    public static byte[]? encryptedImagePixels;
-    public static double[]? decryptionKey;
-    public static uint width;
-    public static uint height;
+    [Parameter]
+    public bool HasImage { get; set; }
 
-    public override bool HasContent() => ImageState.FileMetadata?.FiledataBlob is not null;
+    [Parameter]
+    public AlgorithmEntry? Algorithm { get; set; }
 
-    public override WidgetPayload InitializePayload()
+    private bool _busy;
+
+    private string Hint
     {
-        WidgetPayload payload = new();
-        payload.Type = InstanceType;
-        payload.Action = ActionType;
-        return payload;
+        get
+        {
+            if (!HasImage)
+                return "Najpierw wybierz obraz";
+            if (Algorithm is null)
+                return "Najpierw wybierz algorytm";
+
+            return $"Przetwórz obraz – {Algorithm.Name}";
+        }
     }
 
-    public void StartEncryption()
+    private bool HasContent() => ImageState.FileMetadata?.FiledataBlob is not null;
+
+    public async Task StartEncryption()
     {
+        if (_busy)
+            return;
         if (!HasContent())
         {
             NotificationsService.Error(
@@ -39,64 +42,66 @@ public sealed partial class EncryptionWidget : BaseWidget<WidgetPayload>
             return;
         }
         FileMetadata fileMetadata = ImageState.FileMetadata!;
-        if (AlgorithmSingleton.SelectedAlgorithm is null)
+        if (Algorithm is not { } algorithm)
         {
-            NotificationsService.Error("Nie wybrano algortymu.");
+            NotificationsService.Error("Nie wybrano algorytmu.");
             return;
         }
 
-        ImageMetadata encryptedImageMetadata;
+        _busy = true;
         try
         {
-            encryptedImageMetadata = ImageProcessor.Encrypt(
-                fileMetadata,
-                AlgorithmSingleton.SelectedAlgorithm.Id
+            var result = await Task.Run(() => ImageProcessor.Encrypt(fileMetadata, algorithm.Id));
+            if (!ReferenceEquals(fileMetadata, ImageState.FileMetadata))
+                return;
+
+            ImageState.SetImageMetadata(result);
+            ImageState.SetFileMetadata(
+                new FileMetadata.FileMetadataBuilder().FromImageMetadata(result).Build()
             );
+            if (Navigation.Uri != Navigation.BaseUri)
+                Navigation.NavigateTo("/");
+
+            await SaveResult(result);
         }
         catch (ArgumentException ex)
         {
             NotificationsService.Error(ex.Message);
-            return;
         }
         catch (Exception)
         {
             NotificationsService.Error("Nie udało się przetworzyć obrazu.");
-            return;
         }
-
-        FileMetadata encryptedFiledata = new FileMetadata.FileMetadataBuilder()
-            .FromImageMetadata(encryptedImageMetadata)
-            .Build();
-
-        ImageState.SetFileMetadata(encryptedFiledata);
-        ImageState.SetImageMetadata(encryptedImageMetadata);
-        bool successFiledata = true;
-        bool successImageMetadata = true;
-
-        if (!successFiledata)
+        finally
         {
-            NotificationsService.Error("Metadane pliku są niepoprawne.");
-            return;
+            _busy = false;
         }
+    }
 
-        if (!successImageMetadata)
+    private async Task SaveResult(ImageMetadata result)
+    {
+        try
         {
-            NotificationsService.Error("Metadane obrazu są niepoprawne.");
-            return;
-        }
+            bool historySaved = await Task.Run(() => HistorySingleton.Add(result));
+            bool histogramSaved = await Task.Run(() => HistogramSingleton.Add(result));
 
-        if (!HistorySingleton.Add(encryptedImageMetadata))
+            if (!historySaved)
+                NotificationsService.Error("Nie udało się dodać wpisu do historii.");
+            if (!histogramSaved)
+                NotificationsService.Error("Nie udało się dodać histogramu.");
+
+            if (historySaved && histogramSaved)
+                NotificationsService.Info("Przetworzono obraz.");
+        }
+        catch (Exception)
         {
-            NotificationsService.Error("Nie udało się dodać wpisu do historii.");
-            return;
+            NotificationsService.Error(
+                "Nie udało się zapisać wszystkich danych do historii i histogramów."
+            );
         }
-
-        if (!HistogramSingleton.Add(encryptedImageMetadata))
+        finally
         {
-            NotificationsService.Error("Nie udało się dodać wpisu do histogramu.");
-            return;
+            ImageState.NotifyResultsChanged();
         }
-
-        NotificationsService.Info("Obraz został zaszyfrowany.");
     }
 }

@@ -1,10 +1,8 @@
-﻿namespace Core.Histogram;
+namespace Core.Histogram;
 
-using System.Security.Cryptography;
 using Core.History;
 using Core.Singleton;
 using Core.Utility;
-using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
 using ImageSharp = SixLabors.ImageSharp.Image;
 
@@ -63,14 +61,50 @@ public struct HistogramCounts
 public record HistogramEntry(
     string ImageHash,
     string Filename,
-    string Source,
-    HistogramCounts HistogramCounts
-);
+    string? Source,
+    HistogramCounts Original,
+    HistogramCounts Result
+)
+{
+    public static HistogramEntry FromImage(ImageMetadata image)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(image.ImageHash);
+        ArgumentNullException.ThrowIfNull(image.FiledataBlob);
+        ArgumentNullException.ThrowIfNull(image.FiledataEncryptedBlob);
+        return new(
+            image.ImageHash,
+            image.Filename ?? "Bez nazwy",
+            image.Path,
+            CountPixels(image.FiledataBlob),
+            CountPixels(image.FiledataEncryptedBlob)
+        );
+    }
+
+    private static HistogramCounts CountPixels(byte[] data)
+    {
+        using var image = ImageSharp.Load<Rgba32>(data);
+        var counts = new HistogramCounts();
+        image.ProcessPixelRows(rows =>
+        {
+            for (int y = 0; y < rows.Height; y++)
+            {
+                foreach (var pixel in rows.GetRowSpan(y))
+                {
+                    counts.Red[pixel.R]++;
+                    counts.Green[pixel.G]++;
+                    counts.Blue[pixel.B]++;
+                }
+            }
+        });
+        counts.EvaluateEntropy();
+        return counts;
+    }
+}
 
 public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore<ImageMetadata>
 {
     public ushort MaxEntries { get; } = ushort.MaxValue;
-    private List<HistogramEntry> _entries = new();
+    private readonly List<HistogramEntry> _entries = new();
     public HistogramModel Model = new HistogramModel();
 
     public HistogramSingleton()
@@ -80,13 +114,9 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
 
     protected override void Setup()
     {
-        List<ImageMetadata> imageMetadataBuffer = Model.ExecuteSelect("SelectAllHistograms");
-        foreach (var imageMetadata in imageMetadataBuffer)
+        foreach (var image in Model.ExecuteSelect("SelectAllHistograms"))
         {
-            (HistogramEntry originalEntry, HistogramEntry encodedEntry) =
-                FromImageMetadataToHistogramEntry(imageMetadata);
-            _entries.Insert(0, originalEntry);
-            _entries.Insert(0, encodedEntry);
+            _entries.Add(HistogramEntry.FromImage(image));
         }
     }
 
@@ -99,85 +129,30 @@ public class HistogramSingleton : Singleton<HistogramSingleton>, ISingletonStore
         }
     }
 
-    private (
-        HistogramEntry OriginalImage,
-        HistogramEntry EncryptedImage
-    ) FromImageMetadataToHistogramEntry(ImageMetadata imageMetadata)
-    {
-        string originalFilename = imageMetadata.Filename;
-        string encodedFilename = $"encoded-{imageMetadata.Filename}";
-
-        string source = imageMetadata.Path;
-
-        using var originalImg = ImageSharp.Load<Rgba32>(imageMetadata.FiledataBlob);
-        using var encodedImg = ImageSharp.Load<Rgba32>(imageMetadata.FiledataEncryptedBlob);
-
-        byte[] originalPixels = new byte[4 * originalImg.Width * originalImg.Height];
-        byte[] encodedPixels = new byte[4 * encodedImg.Width * encodedImg.Height];
-
-        originalImg.CopyPixelDataTo(originalPixels);
-        encodedImg.CopyPixelDataTo(encodedPixels);
-
-        HistogramCounts originalCounts = HistogramCounts.FromPixels(originalPixels);
-        HistogramCounts encodedCounts = HistogramCounts.FromPixels(encodedPixels);
-
-        string originalImageHash = imageMetadata.ImageHash;
-        string encodedImageHash = UtilityFile.Uuid();
-        return (
-            new(originalImageHash, originalFilename, source, originalCounts),
-            new(encodedImageHash, encodedFilename, source, encodedCounts)
-        );
-    }
-
     public bool Add(ImageMetadata entry)
     {
         lock (_lock)
         {
-            (HistogramEntry originalEntry, HistogramEntry encodedEntry) =
-                FromImageMetadataToHistogramEntry(entry);
-            bool entryExists = _entries.Any(e => e.ImageHash == originalEntry.ImageHash);
-            if (entryExists)
-            {
+            if (_entries.Any(e => e.ImageHash == entry.ImageHash))
                 return false;
-            }
-            _entries.Insert(0, originalEntry);
-            _entries.Insert(0, encodedEntry);
+
+            var pair = HistogramEntry.FromImage(entry);
             Model.ExecuteInsert("InsertHistogram", entry);
+            _entries.Insert(0, pair);
+            return true;
         }
-        return true;
     }
 
     public bool Remove(string hash)
     {
         lock (_lock)
         {
-            HistogramEntry? target = _entries.FirstOrDefault(e => e.ImageHash == hash);
-            if (target is null)
-            {
+            int index = _entries.FindIndex(e => e.ImageHash == hash);
+            if (index < 0 || !Model.ExecuteDelete("DeleteHistogram", hash))
                 return false;
-            }
 
-            HistogramEntry originalEntry = target.Filename.StartsWith(
-                "encoded-",
-                StringComparison.Ordinal
-            )
-                ? _entries.FirstOrDefault(e =>
-                    e.Source == target.Source && e.Filename == target.Filename["encoded-".Length..]
-                ) ?? target
-                : target;
-
-            bool removed = Model.ExecuteDelete("DeleteHistogram", originalEntry.ImageHash);
-            if (removed)
-            {
-                _entries.RemoveAll(e =>
-                    e.ImageHash == originalEntry.ImageHash
-                    || (
-                        e.Source == originalEntry.Source
-                        && e.Filename == $"encoded-{originalEntry.Filename}"
-                    )
-                );
-            }
-            return removed;
+            _entries.RemoveAt(index);
+            return true;
         }
     }
 

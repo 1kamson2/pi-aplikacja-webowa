@@ -1,8 +1,11 @@
-﻿@namespace App.Components
+@namespace App.Components
+@using global::App.Components.Layout
 
-﻿<Router AppAssembly="typeof(MauiProgram).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+<Router AppAssembly="typeof(MauiProgram).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <Workspace ActivePage="routeData.PageType" />
+        </LayoutView>
+        <FocusOnNavigate RouteData="routeData" Selector=".workspace-page:not([hidden]) .workspace-canvas" />
     </Found>
 </Router>

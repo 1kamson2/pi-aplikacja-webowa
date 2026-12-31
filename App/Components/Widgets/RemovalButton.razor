@@ -1,0 +1,27 @@
+@namespace App.Components.Widgets
+@inject IJSRuntime JS
+
+<button type="button" class="widget-btn widget-remove" title="@Label" aria-label="@Label"
+        aria-haspopup="dialog" @onclick="Confirm">
+    @if (IconOnly)
+    {
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+        </svg>
+    }
+    else
+    {
+        @Label
+    }
+</button>
+
+<dialog class="confirmation" @ref="_dialog" aria-label="@Question">
+    <form method="dialog">
+        <p>@Question</p>
+        <div>
+            <button type="submit" class="widget-btn" value="cancel" autofocus>Anuluj</button>
+            <button type="submit" class="widget-btn widget-remove" value="remove">Usuń</button>
+        </div>
+    </form>
+</dialog>

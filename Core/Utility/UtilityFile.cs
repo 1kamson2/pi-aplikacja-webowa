@@ -1,11 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
-using System.Text;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.Metadata;
-using SixLabors.ImageSharp.PixelFormats;
+﻿using System.Security.Cryptography;
 
 namespace Core.Utility;
 
@@ -263,27 +256,5 @@ public static class UtilityFile
     public static string SHA256Hash(byte[] blob)
     {
         return Convert.ToHexString(SHA256.HashData(blob)).ToLowerInvariant();
-    }
-
-    public static string MD5Hash(
-        string? filename,
-        ImageFormat? imageFormat,
-        ImageDimensions? dimensions,
-        bool hasAlpha,
-        byte[] blob
-    )
-    {
-        byte[] header = Encoding.UTF8.GetBytes(
-            $"{filename}|{imageFormat}|{dimensions}|{hasAlpha}|{Convert.ToHexString(blob)}"
-        );
-        // Copy the entire blob array into separate data array to avoid modifying the original blob array
-        byte[] data = new byte[blob.Length];
-        blob.CopyTo(data, 0);
-
-        byte[] combined = new byte[header.Length + data.Length];
-        header.CopyTo(combined, 0);
-        data.CopyTo(combined, header.Length);
-
-        return Convert.ToHexString(MD5.HashData(combined)).ToLowerInvariant();
     }
 }
