@@ -1,0 +1,9 @@
+@namespace App.Components.Layout
+@inject global::App.Services.ImageStateService ImageState
+
+@foreach (var page in _visited)
+{
+    <div @key="page" class="workspace-page" hidden="@(page != ActivePage)">
+        <DynamicComponent @key="GetPageVersion(page)" Type="page" />
+    </div>
+}

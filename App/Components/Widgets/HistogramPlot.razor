@@ -1,0 +1,37 @@
+@namespace App.Components.Widgets
+
+<span class="plot @(Compact ? "compact" : "")" role="img" aria-label="Histogram @Channel, przedziałów @BinCount, maksymalna liczba pikseli @_maxCount">
+    @if (!Compact)
+    {
+        <span class="y-title">Liczba pikseli</span>
+    }
+    <span class="graph">
+        @foreach (int tick in _ticks)
+        {
+            <span class="grid-line" style="bottom: @TickPosition(tick)%"><span>@tick.ToString("N0", Polish)</span></span>
+        }
+        <svg viewBox="0 0 @PlotWidth 100" preserveAspectRatio="none" aria-hidden="true">
+            @foreach (var curve in _curves)
+            {
+                <polyline class="@curve.Channel" points="@curve.Points" stroke-dasharray="@curve.Dashes" />
+            }
+        </svg>
+        <span class="x-ticks">
+            <span>0</span>
+            @if (!Compact)
+            {
+                <span>64</span>
+            }
+            <span>128</span>
+            @if (!Compact)
+            {
+                <span>192</span>
+            }
+            <span>255</span>
+        </span>
+    </span>
+    @if (!Compact)
+    {
+        <span class="x-title">Wartość kanału</span>
+    }
+</span>

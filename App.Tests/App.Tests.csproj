@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="bunit" Version="2.16.3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <ProjectReference Include="../Core/Core.csproj" />
+    <Compile Include="../Core.Tests/Integration/TestDatabase.cs;../Core.Tests/Integration/TestImages.cs" />
+  </ItemGroup>
+
+  <!-- Compile the tested components without starting the Windows MAUI runtime. -->
+  <ItemGroup>
+    <Compile Include="../App/Services/*.cs" Link="Services/%(Filename)%(Extension)" />
+    <RazorComponent
+      Include="../App/Components/Widgets/HistogramPlot.razor;../App/Components/Widgets/RemovalButton.razor;../App/Components/Widgets/EncryptionWidget.razor"
+      Link="Widgets/%(Filename)%(Extension)"
+    />
+    <Compile Include="@(RazorComponent->'%(FullPath).cs')" Link="Widgets/%(Filename)%(Extension)" />
+    <RazorComponent Include="../App/Components/_Imports.razor" Link="_Imports.razor" />
+  </ItemGroup>
+</Project>

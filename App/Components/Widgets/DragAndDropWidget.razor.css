@@ -1,9 +1,10 @@
 .drag-drop-layout {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(16px, 3vw, 48px);
-  width: min(100%, 1260px);
+  gap: var(--gap);
+  min-width: 0;
+  width: min(100%, 1040px);
 }
 .drag-and-drop-zone {
   position: relative;
@@ -11,24 +12,23 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--gap);
-  width: min(100%, 1000px);
+  gap: 8px;
+  width: 100%;
   aspect-ratio: 16/9.5;
   min-height: 250px;
   max-height: 75dvh;
   padding: 24px;
   text-align: center;
-  border: 1px solid var(--widget-border-color);
-  border-radius: var(--widget-radius-greater);
-  background: linear-gradient(165deg, #26282e, #181a1f);
-  box-shadow: 0 25px 50px -15px rgba(0, 0, 0, 0.7);
+  border: 1px dashed var(--widget-border-color-hover);
+  border-radius: var(--widget-radius-default);
+  background: var(--surface-1);
   overflow: hidden;
   transition: var(--widget-transition);
 }
 .drag-and-drop-zone:hover {
-  border-color: var(--widget-border-color-hover);
+  border-color: var(--widget-accent);
 }
-.drag-and-drop-zone:focus-within {
+.drag-and-drop-zone:has(:focus-visible) {
   outline: 2px solid var(--widget-accent);
 }
 .drag-and-drop-zone ::deep .drop-input {
@@ -44,55 +44,41 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--surface-2);
 }
 .has-active-image .drag-and-drop-zone {
-  max-width: 880px;
+  border-style: solid;
+  max-height: calc(100dvh - 200px);
 }
 .file-info-inline {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-  max-width: 100%;
-  flex: 0 0 28%;
-  animation: enter-file-info 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  width: 100%;
+  gap: 12px;
 }
-@keyframes enter-file-info {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
+.file-info-inline button {
+  justify-self: end;
+  grid-column: 3;
 }
-.file-name-text {
-  font-size: clamp(20px, 2vw, 30px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-}
-.file-size-text {
-  color: var(--widget-text-color-muted);
-  font-size: 16px;
-}
-@media (max-width: 860px) {
-  .drag-drop-layout {
-    flex-direction: column;
-  }
+@media (max-width: 760px) {
   .file-info-inline {
-    align-items: center;
-    flex: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .has-active-image .drag-and-drop-zone {
-    max-height: 55dvh;
+  .file-info-inline ::deep .segmented-control {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
+  }
+  .file-info-inline button {
+    grid-column: 2;
+    padding-inline: 8px;
+    font-size: 14px;
   }
 }
 .drop-track {
   display: flex;
   width: 100%;
   height: 100%;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .drop-slide {
@@ -111,42 +97,4 @@
 
 .drop-slide img.pixelated {
   image-rendering: pixelated;
-}
-
-.drop-tabs {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  z-index: 2;
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  background: rgba(13, 15, 19, 0.85);
-  border: 1px solid var(--widget-border-color-hover);
-  border-radius: 999px;
-}
-
-.drop-tab {
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  padding: 6px clamp(6px, 2vw, 14px);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--widget-text-color-muted);
-  cursor: pointer;
-  transition:
-    color 0.18s ease,
-    background-color 0.18s ease;
-}
-
-.drop-tab:hover {
-  color: var(--widget-text-color);
-}
-
-.drop-tab.active {
-  background: var(--surface-3);
-  color: var(--widget-text-color);
 }

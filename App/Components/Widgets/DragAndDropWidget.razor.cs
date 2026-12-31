@@ -1,12 +1,26 @@
 using System.Diagnostics;
 using Core.Utility;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 
 namespace App.Components.Widgets;
 
-public partial class DragAndDropWidget : Widget
+public partial class DragAndDropWidget
 {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized() => ImageState.Changed += Refresh;
+
+    private void Refresh()
+    {
+        _lastSlideCount = 0;
+        StateHasChanged();
+    }
+
+    public void Dispose() => ImageState.Changed -= Refresh;
+
     private const float MaxFileSizeInMB = 5;
     private readonly float MaxFileSizeInBytes = UtilityFile.ConvertUnits(
         UtilityFile.SizeUnits.MegaByte,
@@ -31,7 +45,7 @@ public partial class DragAndDropWidget : Widget
         if (ImageState.FileMetadata?.FiledataBlob is { Length: > 0 } o)
             list.Add((SlideKind.Original, "Oryginał", o));
         if (ImageState.FileMetadata?.FiledataEncryptedBlob is { Length: > 0 } e)
-            list.Add((SlideKind.Encrypted, "Zaszyfrowany", e));
+            list.Add((SlideKind.Encrypted, "Wynik", e));
         return list;
     }
 
@@ -69,12 +83,13 @@ public partial class DragAndDropWidget : Widget
     {
         if (_urlCache.TryGetValue(kind, out var c) && ReferenceEquals(c.Ref, data))
             return c.Url;
-        var url = "data:image/png;base64," + Convert.ToBase64String(data);
+        string mimeType = data[0] == 0xFF ? "image/jpeg" : "image/png";
+        var url = $"data:{mimeType};base64,{Convert.ToBase64String(data)}";
         _urlCache[kind] = (data, url);
         return url;
     }
 
-    public override bool HasContent() =>
+    private bool HasContent() =>
         ImageState.FileMetadata?.FiledataBlob?.Length > 0
         || ImageState.FileMetadata?.FiledataEncryptedBlob?.Length > 0;
 

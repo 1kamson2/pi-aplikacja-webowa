@@ -1,23 +1,30 @@
 @namespace App.Components.Widgets
-@inherits Widget
 
-@if (!HasContent())
+@if (AlgorithmSingleton.Entries.Count == 0)
 {
     <div class="widget-empty-container">Brak algorytmów</div>
 }
 else
 {
-    <div class="widget-list">
+    <div class="widget-list algorithm-list">
         @foreach (var entry in AlgorithmSingleton.Entries)
         {
             var selected = AlgorithmSingleton.SelectedAlgorithm?.Id == entry.Id;
-            <button type="button" class="widget-inner-item algorithm-card" @key="entry.Id"
+            <button type="button" class="algorithm-row" @key="entry.Id"
                     aria-pressed="@(selected ? "true" : "false")"
                     @onclick="() => AlgorithmSingleton.SelectAlgorithm(entry.Name)">
-                <span class="algorithm-number">@((int)entry.Id)</span>
-                <span class="widget-desc">@entry.Description</span>
-                <span class="card-footer">@entry.Name</span>
+                <span class="algorithm-copy">
+                    <strong>@entry.Name</strong>
+                    @if (entry.Description != "Algorytm autorski")
+                    {
+                        <span>@entry.Description</span>
+                    }
+                </span>
+                <span class="choice" aria-hidden="true"></span>
             </button>
         }
+    </div>
+    <div class="widget-footer">
+        <a class="widget-btn" href="/">Wróć do podglądu</a>
     </div>
 }

@@ -4,6 +4,7 @@ using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
+using SixLabors.ImageSharp.Processing.Processors.Convolution;
 using ImageSharp = SixLabors.ImageSharp.Image;
 
 namespace Core.Image.Processing;
@@ -82,7 +83,14 @@ public class ImageProcessor
             case AlgorithmId.Blur:
             {
                 using var copiedImg = img.Clone();
-                copiedImg.Mutate(x => x.GaussianBlur(5f));
+                // Limit the kernel radius on small images.
+                int radius = Math.Min(15, Math.Min(img.Width, img.Height) - 1);
+                if (radius == 0)
+                    throw new ArgumentException(
+                        "Rozmycie wymaga obrazu o wymiarach co najmniej 2 × 2 piksele."
+                    );
+
+                copiedImg.Mutate(x => x.ApplyProcessor(new GaussianBlurProcessor(5f, radius)));
                 copiedImg.CopyPixelDataTo(encryptedPixels);
                 break;
             }

@@ -1,29 +1,29 @@
 namespace App.Components.Widgets;
 
-public partial class HistogramsPopupWidget : Widget
-{
-    public override bool HasContent() => HistogramSingleton.Entries.Count > 0;
+using Core.Histogram;
 
-    public void TryRemove(string hash)
+public partial class HistogramsPopupWidget
+{
+    private IReadOnlyList<HistogramEntry> _entries = [];
+    private bool _logarithmic;
+    private HistogramViewer _viewer = null!;
+
+    protected override void OnInitialized() => _entries = HistogramSingleton.Entries;
+
+    private bool HasContent() => _entries.Count > 0;
+
+    private void TryRemove(string hash)
     {
         if (HistogramSingleton.Remove(hash))
-            NotificationsService.Info("Usunięto histogram.");
+        {
+            _entries = HistogramSingleton.Entries;
+            NotificationsService.Info("Usunięto parę histogramów.");
+        }
     }
 
-    private static string Points(int[] values, int max)
+    private void Clear()
     {
-        double m = max == 0 ? 1 : max;
-
-        return string.Join(
-            " ",
-            values.Select(
-                (v, i) =>
-                {
-                    double ratio = (double)v / m;
-
-                    return FormattableString.Invariant($"{i},{100 - ratio * 100:0.##}");
-                }
-            )
-        );
+        if (HistogramSingleton.Clear())
+            _entries = [];
     }
 }

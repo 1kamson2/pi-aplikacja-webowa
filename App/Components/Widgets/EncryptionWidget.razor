@@ -1,19 +1,9 @@
 @namespace App.Components.Widgets
-@inherits Widget
+@inject global::App.Services.ImageStateService ImageState
+@inject NavigationManager Navigation
 
-<button type="button" class="widget" @onclick="StartEncryption">
-    <span class="widget-header-group">
-        <span class="widget-title">Przetwarzanie obrazu</span>
-        <span class="widget-desc">Kliknij, aby zastosować wybrany algorytm. Wynik zobaczysz w podglądzie obrazu. Oryginał, wynik i histogramy pozostaną dostępne po ponownym uruchomieniu aplikacji.</span>
-    </span>
-    <span class="widget-body-content">
-        @if (!HasContent())
-        {
-            <span class="widget-status-group">
-                <span class="pulse-dot waiting-dot"></span>
-                <span class="status-label">Najpierw wybierz obraz</span>
-            </span>
-        }
-        <span class="widget-badge">@AlgorithmSingleton.SelectedAlgorithmName()</span>
-    </span>
+<button type="button" class="process-action" disabled="@(!HasImage || Algorithm is null || _busy)"
+        title="@Hint" aria-label="Przetwórz obraz" aria-busy="@(_busy ? "true" : "false")" @onclick="StartEncryption">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z" /></svg>
+    <span>@(_busy ? "Przetwarzanie…" : "Przetwórz obraz")</span>
 </button>
